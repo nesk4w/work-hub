@@ -18,6 +18,42 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+body {
+  background-color: #eceee4;
+  background-image:
+    radial-gradient(rgba(28, 31, 26, 0.03) 0.5px, transparent 0.5px),
+    radial-gradient(rgba(120, 110, 90, 0.04) 0.5px, transparent 0.5px),
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 250, 0.35), rgba(205, 200, 185, 0.18));
+  background-size: 24px 24px, 37px 37px, 100% 100%;
+  background-position: 0 0, 11px 17px, 0 0;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  opacity: 0.42;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 280 280' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.96 0 0 0 0.02  0 0.95 0 0 0.02  0 0 0.90 0 0.02  0 0 0 0.18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+  background-size: 280px 280px;
+}
+
+:root.dark body {
+  background-color: #151713;
+  background-image:
+    radial-gradient(rgba(236, 239, 231, 0.03) 0.5px, transparent 0.5px),
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 245, 0.04), rgba(0, 0, 0, 0.32));
+  background-size: 26px 26px, 100% 100%;
+}
+
+:root.dark body::before {
+  opacity: 0.28;
+  mix-blend-mode: screen;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 280 280' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.85 0 0 0 0  0 0.85 0 0 0  0 0 0.80 0 0  0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+}
+
 button,
 input,
 select,

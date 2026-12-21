@@ -80,7 +80,7 @@ spacing:
 
 WorkHub adopts a strict **industrial-minimalist wireframe** aesthetic inspired by technical instrumentation and Swiss monospace interfaces (Aeonik Fono reference). Instead of generic SaaS cards, shadows, or colorful badges, every element rests flat on a single continuous sheet separated solely by crisp **1px structural hairlines**.
 
-In light mode, the canvas uses warm **Technical Paper** (`#eef0e8`) inked in deep **Carbon Olive** (`#1c1f1a`). In dark mode, it inverts cleanly to matte **Carbon Black** (`#141612`) inked in crisp **Warm Chalk** (`#ecefe7`). Zero drop shadows, zero gradients, and zero decorative color accents keep attention locked on scan speed, typographic hierarchy, and tactile controls.
+In light mode, the canvas uses warm **Technical Paper** (`#eef0e8`) inked in deep **Carbon Olive** (`#1c1f1a`) overlaid with a subtle tactile **SVG `feTurbulence` paper grain** (`multiply`) and faint vignette. In dark mode, it inverts cleanly to matte **Carbon Black** (`#141612`) inked in crisp **Warm Chalk** (`#ecefe7`) with a delicate matte grain (`screen`). Zero drop shadows, zero gradients on components, and zero decorative color accents keep attention locked on scan speed, typographic hierarchy, and tactile controls.
 
 ## 2. Color Palette & Roles
 
