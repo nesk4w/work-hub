@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Bell,
   Cloud,
   CloudDrizzle,
   CloudLightning,
@@ -10,6 +11,7 @@ import {
 
 interface StandbyScreenProps {
   now: Date;
+  brandName: string;
   theme: 'light' | 'dark';
   linksCount: number;
   favoriteCount: number;
@@ -80,6 +82,7 @@ const FALLBACK_WEATHER: WeatherData = {
 
 export const StandbyScreen: React.FC<StandbyScreenProps> = ({
   now,
+  brandName,
   theme,
   linksCount,
   favoriteCount,
@@ -157,15 +160,20 @@ export const StandbyScreen: React.FC<StandbyScreenProps> = ({
     <div className="standby-shell" aria-label="Tela de descanso e apresentação">
       <header className="sheet-header">
         <div className="brand-wrap">
-          <h1 className="brand-title">WorkHub Arosh</h1>
+          <h1 className="brand-title">{brandName}</h1>
           <span className="brand-sub">
             Modo apresentação · {getGreeting(now.getHours())}
           </span>
         </div>
 
         <div className="header-controls">
-          <button type="button" className="text-action" onClick={onOpenAlarms}>
-            {nextAlarmLabel ? `Alarme ${nextAlarmLabel}` : 'Alarme'}
+          <button
+            type="button"
+            className={`hdr-btn ${nextAlarmLabel ? 'active' : ''}`}
+            onClick={onOpenAlarms}
+          >
+            <Bell size={12} />
+            <span>{nextAlarmLabel ? `Alarme ${nextAlarmLabel}` : 'Alarme'}</span>
           </button>
 
           <div className="theme-switch-group">

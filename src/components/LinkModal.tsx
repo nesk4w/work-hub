@@ -38,7 +38,7 @@ export const LinkModal: React.FC<LinkModalProps> = ({
     } else {
       setTitle('');
       setUrl('');
-      setCategory(defaultCategory || categories[0] || 'Suporte/TRE-CE');
+      setCategory(defaultCategory || categories[0] || '__new__');
       setCustomCategory('');
       setTag('');
       setFavorite(false);

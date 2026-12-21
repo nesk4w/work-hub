@@ -1,5 +1,14 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { Minus, Plus, X } from 'lucide-react';
+import {
+  Bell,
+  Clock,
+  Download,
+  Minus,
+  Plus,
+  StickyNote,
+  Upload,
+  X,
+} from 'lucide-react';
 import {
   DEFAULT_CATEGORIES,
   DEFAULT_LINKS,
@@ -11,13 +20,37 @@ import { StandbyScreen } from './components/StandbyScreen';
 import { AlarmModal } from './components/AlarmModal';
 import type { AlarmItem, BackupPayload, WorkLink } from './types';
 
+const DEFAULT_BRAND = 'WorkHub Arosh';
+
 const STORAGE_KEYS = {
   links: 'workhub_links_v2',
+  categories: 'workhub_categories_v1',
+  brand: 'workhub_brand_v1',
   notes: 'workhub_notes_v2',
   theme: 'workhub_theme_v1',
   showNotes: 'workhub_show_notes_v1',
   alarms: 'workhub_alarms_v1',
 };
+
+function getInitialBrand(): string {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEYS.brand);
+    return saved && saved.trim() ? saved.trim() : DEFAULT_BRAND;
+  } catch {
+    return DEFAULT_BRAND;
+  }
+}
+
+function getInitialCategories(): string[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.categories);
+    if (raw === null) return DEFAULT_CATEGORIES;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : DEFAULT_CATEGORIES;
+  } catch {
+    return DEFAULT_CATEGORIES;
+  }
+}
 
 function getInitialAlarms(): AlarmItem[] {
   try {
@@ -69,9 +102,9 @@ const CATEGORY_SHORT: Record<string, string> = {
 function getInitialLinks(): WorkLink[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.links);
-    if (!raw) return DEFAULT_LINKS;
+    if (raw === null) return DEFAULT_LINKS;
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_LINKS;
+    return Array.isArray(parsed) ? parsed : DEFAULT_LINKS;
   } catch {
     return DEFAULT_LINKS;
   }
@@ -106,6 +139,10 @@ function getGreeting(hour: number): string {
 }
 
 export const App: React.FC = () => {
+  const [brandName, setBrandName] = useState<string>(getInitialBrand);
+  const [editingBrand, setEditingBrand] = useState(false);
+  const [brandDraft, setBrandDraft] = useState(brandName);
+  const [baseCategories, setBaseCategories] = useState<string[]>(getInitialCategories);
   const [links, setLinks] = useState<WorkLink[]>(getInitialLinks);
   const [notes, setNotes] = useState<string>(() => {
     try {
@@ -141,17 +178,43 @@ export const App: React.FC = () => {
   const [alarms, setAlarms] = useState<AlarmItem[]>(getInitialAlarms);
   const [alarmModalOpen, setAlarmModalOpen] = useState(false);
   const [ringingAlarm, setRingingAlarm] = useState<AlarmItem | null>(null);
+  const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [now, setNow] = useState(() => new Date());
 
   const searchRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const brandInputRef = useRef<HTMLInputElement>(null);
   const lastFiredMinuteRef = useRef<string>('');
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 1000);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    document.title = `${brandName} — Painel de Ferramentas`;
+    try {
+      localStorage.setItem(STORAGE_KEYS.brand, brandName);
+    } catch {
+      // ignore
+    }
+  }, [brandName]);
+
+  useEffect(() => {
+    if (editingBrand) {
+      brandInputRef.current?.focus();
+      brandInputRef.current?.select();
+    }
+  }, [editingBrand]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.categories, JSON.stringify(baseCategories));
+    } catch {
+      // ignore
+    }
+  }, [baseCategories]);
 
   useEffect(() => {
     try {
@@ -252,10 +315,10 @@ export const App: React.FC = () => {
   };
 
   const categories = useMemo(() => {
-    const set = new Set<string>(DEFAULT_CATEGORIES);
+    const set = new Set<string>(baseCategories);
     links.forEach((l) => set.add(l.category));
     return Array.from(set);
-  }, [links]);
+  }, [baseCategories, links]);
 
   const categoryCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -304,6 +367,9 @@ export const App: React.FC = () => {
   }, [links, query, selectedCategory]);
 
   const handleSaveLink = (data: Omit<WorkLink, 'id'>, existingId?: string) => {
+    setBaseCategories((prev) =>
+      prev.includes(data.category) ? prev : [...prev, data.category],
+    );
     if (existingId) {
       setLinks((prev) =>
         prev.map((item) => (item.id === existingId ? { ...data, id: existingId } : item)),
@@ -332,10 +398,39 @@ export const App: React.FC = () => {
     notify(`"${link.title}" removido`);
   };
 
+  const handleCommitBrand = () => {
+    const cleaned = brandDraft.trim();
+    if (cleaned) {
+      setBrandName(cleaned);
+    } else {
+      setBrandDraft(brandName);
+    }
+    setEditingBrand(false);
+  };
+
+  const handleClearAll = () => {
+    setLinks([]);
+    setBaseCategories([]);
+    setSelectedCategory('Todas');
+    setQuery('');
+    setClearConfirmOpen(false);
+    notify('Sites e categorias limpos');
+  };
+
+  const handleRestoreDefaults = () => {
+    setBaseCategories(DEFAULT_CATEGORIES);
+    setLinks(DEFAULT_LINKS);
+    setSelectedCategory('Todas');
+    setQuery('');
+    notify('Links padrão restaurados');
+  };
+
   const handleExport = () => {
     const payload: BackupPayload = {
       version: 1,
       exportedAt: new Date().toISOString(),
+      brandName,
+      categories,
       links,
       notes,
       theme,
@@ -364,6 +459,15 @@ export const App: React.FC = () => {
           throw new Error('Formato inválido');
         }
         setLinks(parsed.links);
+        if (Array.isArray(parsed.categories)) {
+          setBaseCategories(parsed.categories);
+        } else {
+          const derived = Array.from(new Set(parsed.links.map((l) => l.category)));
+          setBaseCategories(derived);
+        }
+        if (typeof parsed.brandName === 'string' && parsed.brandName.trim()) {
+          setBrandName(parsed.brandName.trim());
+        }
         if (typeof parsed.notes === 'string') setNotes(parsed.notes);
         if (Array.isArray(parsed.alarms)) setAlarms(parsed.alarms);
         if (parsed.theme === 'light' || parsed.theme === 'dark') {
@@ -482,6 +586,7 @@ export const App: React.FC = () => {
       <>
         <StandbyScreen
           now={now}
+          brandName={brandName}
           theme={theme}
           linksCount={links.length}
           favoriteCount={favoriteCount}
@@ -504,7 +609,37 @@ export const App: React.FC = () => {
     <div className="sheet">
       <header className="sheet-header">
         <div className="brand-wrap">
-          <h1 className="brand-title">WorkHub Arosh</h1>
+          {editingBrand ? (
+            <input
+              ref={brandInputRef}
+              type="text"
+              className="brand-title-input"
+              value={brandDraft}
+              maxLength={32}
+              aria-label="Editar nome do painel"
+              onChange={(e) => setBrandDraft(e.target.value)}
+              onBlur={handleCommitBrand}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleCommitBrand();
+                if (e.key === 'Escape') {
+                  setBrandDraft(brandName);
+                  setEditingBrand(false);
+                }
+              }}
+            />
+          ) : (
+            <button
+              type="button"
+              className="brand-title brand-title-btn"
+              title="Clique para editar o nome do painel"
+              onClick={() => {
+                setBrandDraft(brandName);
+                setEditingBrand(true);
+              }}
+            >
+              {brandName}
+            </button>
+          )}
           <span className="brand-sub">
             {greeting} · {dateFormatted}
           </span>
@@ -513,34 +648,39 @@ export const App: React.FC = () => {
         <nav className="header-controls" aria-label="Controles do painel">
           <button
             type="button"
-            className={`text-action ${nextAlarmLabel ? 'active' : ''}`}
+            className={`hdr-btn ${nextAlarmLabel ? 'active' : ''}`}
             onClick={() => setAlarmModalOpen(true)}
           >
-            {nextAlarmLabel ? `Alarme ${nextAlarmLabel}` : 'Alarme'}
+            <Bell size={12} />
+            <span>{nextAlarmLabel ? `Alarme ${nextAlarmLabel}` : 'Alarme'}</span>
           </button>
           <button
             type="button"
-            className="text-action"
+            className="hdr-btn"
             onClick={() => setViewMode('standby')}
           >
-            Descanso
+            <Clock size={12} />
+            <span>Descanso</span>
           </button>
           <button
             type="button"
-            className={`text-action ${showNotes ? 'active' : ''}`}
+            className={`hdr-btn ${showNotes ? 'active' : ''}`}
             onClick={() => setShowNotes((v) => !v)}
           >
-            Notas
+            <StickyNote size={12} />
+            <span>Notas</span>
           </button>
-          <button type="button" className="text-action" onClick={handleExport}>
-            Exportar
+          <button type="button" className="hdr-btn" onClick={handleExport}>
+            <Download size={12} />
+            <span>Exportar</span>
           </button>
           <button
             type="button"
-            className="text-action"
+            className="hdr-btn"
             onClick={() => fileInputRef.current?.click()}
           >
-            Importar
+            <Upload size={12} />
+            <span>Importar</span>
           </button>
           <input
             ref={fileInputRef}
@@ -727,21 +867,34 @@ export const App: React.FC = () => {
 
       <section aria-label="Lista de ferramentas">
         <div className="ledger-toolbar">
-          <button
-            type="button"
-            className="add-btn-mono"
-            onClick={() => {
-              setEditingLink(null);
-              setModalDefaultCategory(
-                selectedCategory !== 'Todas' && selectedCategory !== 'Favoritos'
-                  ? selectedCategory
-                  : undefined,
-              );
-              setModalOpen(true);
-            }}
-          >
-            +ADD
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <button
+              type="button"
+              className="add-btn-mono"
+              onClick={() => {
+                setEditingLink(null);
+                setModalDefaultCategory(
+                  selectedCategory !== 'Todas' && selectedCategory !== 'Favoritos'
+                    ? selectedCategory
+                    : undefined,
+                );
+                setModalOpen(true);
+              }}
+            >
+              +ADD
+            </button>
+
+            {(links.length > 0 || categories.length > 0) && (
+              <button
+                type="button"
+                className="btn-discreet"
+                onClick={() => setClearConfirmOpen(true)}
+                title="Limpar todos os sites e categorias"
+              >
+                Limpar
+              </button>
+            )}
+          </div>
 
           <div className="ledger-filters" role="tablist" aria-label="Filtrar categoria">
             <button
@@ -776,28 +929,47 @@ export const App: React.FC = () => {
             <div className="ledger-row is-empty">
               <span className="col-idx">--</span>
               <span>
-                {selectedCategory === 'Estudos' && !query.trim()
-                  ? 'Nenhum link em Estudos ainda.'
-                  : 'Nenhuma ferramenta encontrada para este filtro.'}
+                {links.length === 0 && categories.length === 0
+                  ? 'Painel limpo. Adicione seus sites e categorias conforme a necessidade.'
+                  : selectedCategory === 'Estudos' && !query.trim()
+                    ? 'Nenhum link em Estudos ainda.'
+                    : 'Nenhuma ferramenta encontrada para este filtro.'}
               </span>
-              <button
-                type="button"
-                className="add-btn-mono"
-                onClick={() => {
-                  if (selectedCategory === 'Estudos' && !query.trim()) {
-                    setEditingLink(null);
-                    setModalDefaultCategory('Estudos');
-                    setModalOpen(true);
-                  } else {
-                    setQuery('');
-                    setSelectedCategory('Todas');
-                  }
-                }}
-              >
-                {selectedCategory === 'Estudos' && !query.trim()
-                  ? '+Adicionar'
-                  : 'Limpar filtro'}
-              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                {links.length === 0 && categories.length === 0 && (
+                  <button
+                    type="button"
+                    className="btn-discreet"
+                    onClick={handleRestoreDefaults}
+                  >
+                    Restaurar padrão
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="add-btn-mono"
+                  onClick={() => {
+                    if (links.length === 0 && categories.length === 0) {
+                      setEditingLink(null);
+                      setModalDefaultCategory(undefined);
+                      setModalOpen(true);
+                    } else if (selectedCategory === 'Estudos' && !query.trim()) {
+                      setEditingLink(null);
+                      setModalDefaultCategory('Estudos');
+                      setModalOpen(true);
+                    } else {
+                      setQuery('');
+                      setSelectedCategory('Todas');
+                    }
+                  }}
+                >
+                  {links.length === 0 && categories.length === 0
+                    ? '+Adicionar'
+                    : selectedCategory === 'Estudos' && !query.trim()
+                      ? '+Adicionar'
+                      : 'Limpar filtro'}
+                </button>
+              </div>
             </div>
           ) : (
             filteredLinks.map((link, idx) => (
@@ -883,6 +1055,58 @@ export const App: React.FC = () => {
       />
 
       {alarmOverlays}
+
+      {clearConfirmOpen && (
+        <div
+          className="modal-backdrop"
+          onClick={() => setClearConfirmOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Confirmar limpeza"
+        >
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2 className="modal-title">Limpar painel</h2>
+              <button
+                type="button"
+                className="circle-btn"
+                onClick={() => setClearConfirmOpen(false)}
+                aria-label="Fechar"
+                style={{ width: 24, height: 24 }}
+              >
+                <X size={13} />
+              </button>
+            </div>
+            <div className="modal-body">
+              <p style={{ fontSize: 12.5, lineHeight: 1.5, color: 'var(--ink)' }}>
+                Isso removerá todos os <strong>{links.length} sites</strong> e{' '}
+                <strong>{categories.length} categorias</strong> para você começar do
+                zero e adicionar apenas o que precisar.
+              </p>
+              <p style={{ fontSize: 11, color: 'var(--ink-muted)' }}>
+                Dica: suas notas, alarmes e o nome do painel serão mantidos. Você pode
+                exportar um backup JSON antes, se quiser.
+              </p>
+            </div>
+            <div className="modal-footer">
+              <button
+                type="button"
+                className="btn-wire"
+                onClick={() => setClearConfirmOpen(false)}
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className="btn-wire solid"
+                onClick={handleClearAll}
+              >
+                Limpar tudo
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {toast && (
         <div className="toast" role="status" aria-live="polite">

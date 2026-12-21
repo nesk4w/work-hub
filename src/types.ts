@@ -10,6 +10,8 @@ export interface WorkLink {
 export interface BackupPayload {
   version: number;
   exportedAt: string;
+  brandName?: string;
+  categories?: string[];
   links: WorkLink[];
   notes: string;
   theme: 'light' | 'dark';
