@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+    
+
+    
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>/</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <style>/* cyrillic-ext */
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1iIq129k.woff2) format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1isq129k.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* symbols2 */
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1pUL8lJdhg.woff2) format('woff2');
+  unicode-range: U+2000-2001, U+2004-2008, U+200A, U+23B8-23BD, U+2500-259F;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1iAq129k.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1iEq129k.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwl1FgtIU.woff2) format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwlRFgtIU.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* symbols2 */
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwupkp-8tFQ.woff2) format('woff2');
+  unicode-range: U+2000-2001, U+2004-2008, U+200A, U+23B8-23BD, U+2500-259F;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwl9FgtIU.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwl5FgtIU.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwlBFgg.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3vAOwl1FgtIU.woff2) format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3vAOwlRFgtIU.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* symbols2 */
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3vAOwupkp-8tFQ.woff2) format('woff2');
+  unicode-range: U+2000-2001, U+2004-2008, U+200A, U+23B8-23BD, U+2500-259F;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3vAOwl9FgtIU.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3vAOwl5FgtIU.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3vAOwlBFgg.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/spacegrotesk/v22/V8mDoQDjQSkFtoMM3T6r8E7mPb54C-s0.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/spacegrotesk/v22/V8mDoQDjQSkFtoMM3T6r8E7mPb94C-s0.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/spacegrotesk/v22/V8mDoQDjQSkFtoMM3T6r8E7mPbF4Cw.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/spacegrotesk/v22/V8mDoQDjQSkFtoMM3T6r8E7mPb54C-s0.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/spacegrotesk/v22/V8mDoQDjQSkFtoMM3T6r8E7mPb94C-s0.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/spacegrotesk/v22/V8mDoQDjQSkFtoMM3T6r8E7mPbF4Cw.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/spacegrotesk/v22/V8mDoQDjQSkFtoMM3T6r8E7mPb54C-s0.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/spacegrotesk/v22/V8mDoQDjQSkFtoMM3T6r8E7mPb94C-s0.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/spacegrotesk/v22/V8mDoQDjQSkFtoMM3T6r8E7mPbF4Cw.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
+  <style id="extracted-cssom-bundle">/* --- EXTRACTED CSSOM BUNDLE --- */
+:root { --font-display: 'Space Grotesk', 'IBM Plex Mono', -apple-system, sans-serif; --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace; --bg: #eef0e8; --bg-elevated: #e5e8de; --ink: #1c1f1a; --ink-muted: #595f55; --ink-subtle: #82887d; --line: #2d312a; --line-soft: #b8bdb1; --toggle-on-bg: #1c1f1a; --toggle-on-fg: #eef0e8; --toggle-off-bg: transparent; --toggle-off-border: #1c1f1a; --toggle-off-fg: #1c1f1a; --radius-pill: 9999px; --radius-module: 18px; --radius-sm: 4px; --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; }
+:root.dark { --bg: #141612; --bg-elevated: #1c1f1a; --ink: #ecefe7; --ink-muted: #9aa093; --ink-subtle: #666c60; --line: #d4d8cc; --line-soft: #3a3f36; --toggle-on-bg: #ecefe7; --toggle-on-fg: #141612; --toggle-off-bg: transparent; --toggle-off-border: #ecefe7; --toggle-off-fg: #ecefe7; }
+
+*, ::before, ::after { box-sizing: border-box; margin: 0px; padding: 0px; }
+html, body { min-height: 100%; font-family: var(--font-mono); font-size: 13px; line-height: 1.4; color: var(--ink); background-color: var(--bg); -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+a { color: inherit; text-decoration: none; }
+.sheet { min-height: 100vh; max-width: 1220px; margin: 0px auto; padding: 20px 28px 36px; display: flex; flex-direction: column; gap: 18px; }
+.sheet-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand-wrap { display: flex; align-items: baseline; gap: 14px; min-width: 0px; }
+.brand-title { font-family: var(--font-display); font-size: 32px; font-weight: 500; letter-spacing: -0.025em; line-height: 1; color: var(--ink); }
+.brand-sub { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); white-space: nowrap; }
+.header-controls { display: flex; align-items: center; gap: 14px; }
+.text-action { background: transparent; border-width: medium medium 1px; border-style: none none solid; border-color: currentcolor currentcolor transparent; border-image: none; padding: 3px 0px; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-muted); cursor: pointer; transition: color 0.15s, border-color 0.15s; white-space: nowrap; }
+.text-action:hover, .text-action.active { color: var(--ink); border-bottom-color: var(--ink); }
+.menu-lines { display: inline-flex; flex-direction: column; justify-content: space-between; width: 24px; height: 16px; background: transparent; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; cursor: pointer; padding: 0px; }
+.menu-lines span { display: block; width: 100%; height: 1.5px; background: var(--ink); }
+.capsule-bar { display: grid; grid-template-columns: auto minmax(0px, 1fr) auto; align-items: center; gap: 20px; border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 10px 14px 10px 18px; background: transparent; }
+.capsule-clock-group { display: flex; align-items: center; gap: 14px; }
+.circle-btn { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: background-color 0.15s, color 0.15s; }
+.circle-btn:hover { background: var(--ink); color: var(--bg); }
+.capsule-clock { font-size: 34px; font-weight: 400; letter-spacing: -0.04em; line-height: 1; color: var(--ink); }
+.capsule-search { display: flex; align-items: center; gap: 10px; border-left: 1px solid var(--line-soft); padding-left: 18px; min-width: 0px; }
+.capsule-search-input { width: 100%; background: transparent; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; outline: none; font-size: 13px; color: var(--ink); letter-spacing: 0.01em; }
+.capsule-search-input::placeholder { color: var(--ink-muted); }
+.kbd-mono { font-size: 10px; color: var(--ink-muted); border: 1px solid var(--line-soft); border-radius: var(--radius-sm); padding: 1px 5px; flex-shrink: 0; }
+.capsule-ring { position: relative; width: 60px; height: 60px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.capsule-ring svg { transform: rotate(-90deg); }
+.ring-track { fill: none; stroke: var(--line-soft); stroke-width: 3; }
+.ring-fill { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; transition: stroke-dashoffset 0.3s; }
+.ring-label { position: absolute; font-size: 12px; font-weight: 500; color: var(--ink); }
+.modules-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.modules-grid.notes-hidden { grid-template-columns: 1fr; }
+.wire-module { border: 1px solid var(--line); border-radius: var(--radius-module); padding: 16px 20px; display: grid; grid-template-columns: minmax(0px, 1fr) minmax(0px, 1.05fr); gap: 18px; background: transparent; }
+.wire-module.notes-module { display: flex; flex-direction: column; gap: 10px; }
+.module-col-left { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+.module-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.module-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink); line-height: 1.2; }
+.module-status { font-size: 11px; color: var(--ink-muted); margin-top: 2px; }
+.schematic-panels { display: grid; grid-template-columns: repeat(6, minmax(0px, 1fr)); gap: 6px; align-items: end; }
+.schematic-col { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; background: transparent; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; padding: 0px; color: var(--ink-muted); }
+.schematic-col:hover, .schematic-col.active { color: var(--ink); }
+.schematic-label { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.04em; }
+.schematic-stack { width: 100%; height: 58px; border: 1px solid; padding: 2px; display: flex; flex-direction: column-reverse; gap: 2px; }
+.schematic-cell { width: 100%; flex: 1 1 0%; border: 1px solid var(--line-soft); }
+.schematic-cell.filled { background: currentcolor; border-color: currentcolor; }
+.schematic-count { font-size: 10px; color: inherit; }
+.module-metrics { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; border-left: 1px solid var(--line-soft); padding-left: 18px; }
+.metric-item { display: flex; flex-direction: column; gap: 1px; }
+.metric-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-muted); }
+.metric-value { font-size: 22px; font-weight: 400; letter-spacing: -0.02em; line-height: 1.15; color: var(--ink); }
+.theme-switch-group { display: inline-flex; align-items: center; gap: 10px; }
+.theme-switch-label { font-size: 10.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); transition: color 0.15s; user-select: none; }
+:root:not(.dark) .theme-switch-label[data-side="light"], :root.dark .theme-switch-label[data-side="dark"] { color: var(--ink); font-weight: 600; }
+.theme-toggle { position: relative; width: 54px; height: 26px; border-radius: 9999px; border: 1.5px solid var(--line); background: var(--toggle-on-bg); cursor: pointer; padding: 0px; flex-shrink: 0; transition: background-color 0.18s, border-color 0.18s; }
+.theme-toggle-knob { position: absolute; top: 2px; left: 2px; width: 19px; height: 19px; border-radius: 50%; background: var(--bg); border: 1px solid var(--line); transition: left 0.18s; }
+:root.dark .theme-toggle-knob { left: 30px; }
+.notes-textarea { width: 100%; flex: 1 1 0%; min-height: 112px; border: 1px solid var(--line-soft); border-radius: 10px; padding: 9px 11px; background: transparent; color: var(--ink); font-family: var(--font-mono); font-size: 12px; line-height: 1.5; resize: vertical; outline: none; }
+.notes-textarea:focus { border-color: var(--line); }
+.notes-footer { display: flex; align-items: center; justify-content: space-between; font-size: 10.5px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.ledger-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 6px; }
+.add-btn-mono { display: inline-flex; align-items: center; gap: 5px; background: transparent; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; padding: 2px 0px; font-size: 12.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink); cursor: pointer; }
+.add-btn-mono:hover { text-decoration: underline; text-underline-offset: 4px; }
+.ledger-filters { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.filter-tab { background: transparent; border-width: medium medium 1.5px; border-style: none none solid; border-color: currentcolor currentcolor transparent; border-image: none; padding: 2px 0px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); cursor: pointer; transition: color 0.12s, border-color 0.12s; }
+.filter-tab:hover { color: var(--ink); }
+.filter-tab.active { color: var(--ink); font-weight: 600; border-bottom-color: var(--ink); }
+.ledger { border-top: 1px solid var(--line); display: flex; flex-direction: column; }
+.ledger-row { display: grid; grid-template-columns: 38px minmax(170px, 1.4fr) minmax(130px, 1fr) minmax(140px, 1.4fr) 92px auto 68px; align-items: center; gap: 14px; padding: 10px 4px; border-bottom: 1px solid var(--line); transition: background-color 0.12s; }
+.ledger-row:hover { background: var(--bg-elevated); }
+.ledger-row.is-empty { grid-template-columns: 38px minmax(0px, 1fr) auto; color: var(--ink-muted); }
+.col-idx { font-size: 11px; color: var(--ink-muted); }
+.col-name { font-size: 13.5px; font-weight: 400; letter-spacing: 0.01em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ledger-row.is-fav .col-name, .ledger-row.is-fav .col-cat { font-weight: 600; }
+.col-name:hover { text-decoration: underline; text-underline-offset: 3px; }
+.col-cat { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.col-domain { font-size: 11.5px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.col-tag { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); white-space: nowrap; }
+.col-actions { display: flex; align-items: center; gap: 8px; opacity: 0; transition: opacity 0.12s; }
+.ledger-row:hover .col-actions { opacity: 1; }
+.row-text-btn { background: transparent; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); cursor: pointer; padding: 2px 3px; }
+.row-text-btn:hover { color: var(--ink); text-decoration: underline; }
+.pill-toggle { position: relative; width: 62px; height: 26px; border-radius: 9999px; border: 1.5px solid var(--line); background: var(--toggle-on-bg); color: var(--toggle-on-fg); cursor: pointer; display: inline-flex; align-items: center; padding: 0px; transition: background-color 0.16s, color 0.16s; justify-self: end; }
+.pill-toggle.is-on { background: var(--toggle-on-bg); color: var(--toggle-on-fg); }
+.pill-toggle.is-off { background: var(--toggle-on-bg); color: var(--toggle-on-fg); }
+.pill-toggle .knob { position: absolute; top: 2px; width: 19px; height: 19px; border-radius: 50%; background: var(--bg); border: 1px solid var(--line); transition: left 0.16s; }
+.pill-toggle.is-off .knob { left: 2px; }
+.pill-toggle.is-on .knob { left: 38px; }
+.pill-toggle .toggle-text { width: 100%; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; pointer-events: none; }
+.pill-toggle.is-off .toggle-text { text-align: right; padding-right: 9px; }
+.pill-toggle.is-on .toggle-text { text-align: left; padding-left: 11px; }
+.modal-backdrop { position: fixed; inset: 0px; background: rgba(20, 22, 18, 0.55); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
+.modal-card { width: 100%; max-width: 440px; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-module); overflow: hidden; }
+.modal-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.modal-title { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+.modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); }
+.field input, .field select { height: 34px; padding: 0px 10px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--ink); font-size: 12.5px; outline: none; }
+.field select option { background: var(--bg); color: var(--ink); }
+.field input:focus, .field select:focus { border-width: 1.5px; }
+.checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 12px; cursor: pointer; margin-top: 2px; }
+.modal-footer { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--line); }
+.btn-wire { height: 32px; padding: 0px 14px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: transparent; color: var(--ink); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; cursor: pointer; }
+.btn-wire:hover { background: var(--bg-elevated); }
+.btn-wire.solid { background: var(--ink); color: var(--bg); }
+.toast { position: fixed; bottom: 20px; right: 20px; background: var(--ink); color: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 8px 16px; font-size: 11.5px; letter-spacing: 0.03em; z-index: 60; }
+.standby-shell { min-height: 100vh; max-width: 1220px; margin: 0px auto; padding: 20px 28px 32px; display: flex; flex-direction: column; gap: 18px; }
+.standby-main { flex: 1 1 0%; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+.standby-clock-module { border: 1px solid var(--line); border-radius: 26px; padding: 26px 32px 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
+.standby-clock-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.standby-clock-display { display: flex; align-items: baseline; justify-content: center; gap: 8px; padding: 18px 0px 12px; line-height: 0.92; letter-spacing: -0.05em; }
+.standby-digits { font-size: clamp(72px, 14vw, 168px); font-weight: 400; color: var(--ink); }
+.standby-colon { font-size: clamp(60px, 11vw, 132px); font-weight: 400; color: var(--ink-muted); transform: translateY(-6%); }
+.standby-seconds { font-size: clamp(26px, 4vw, 48px); font-weight: 400; color: var(--ink-muted); margin-left: 10px; letter-spacing: -0.02em; }
+.standby-clock-bottom { display: flex; align-items: center; justify-content: space-between; gap: 18px; border-top: 1px solid var(--line-soft); padding-top: 18px; flex-wrap: wrap; }
+.standby-date { font-family: var(--font-display); font-size: clamp(18px, 2.2vw, 24px); font-weight: 400; letter-spacing: -0.01em; color: var(--ink); text-transform: capitalize; }
+.standby-progress-wrap { display: flex; align-items: center; gap: 16px; }
+.standby-progress-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.standby-progress-pct { font-size: 18px; font-weight: 500; color: var(--ink); }
+.standby-ring { position: relative; width: 80px; height: 80px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.standby-ring svg { transform: rotate(-90deg); }
+.standby-bottom-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; }
+.standby-weather-left { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+.standby-temp-row { display: flex; align-items: center; gap: 18px; }
+.standby-weather-icon { width: 72px; height: 72px; border: 1px solid var(--line); border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; color: var(--ink); flex-shrink: 0; }
+.standby-temp-value { font-size: clamp(38px, 5vw, 56px); font-weight: 400; letter-spacing: -0.04em; line-height: 1; color: var(--ink); }
+.standby-weather-desc { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); margin-top: 6px; }
+.standby-wave { color: var(--ink); display: flex; align-items: flex-end; width: 100%; }
+@media (max-width: 980px) {
+  .modules-grid, .standby-bottom-grid { grid-template-columns: 1fr; }
+  .ledger-row { grid-template-columns: 32px minmax(140px, 1.3fr) minmax(110px, 1fr) auto 68px; }
+  .col-domain, .col-tag { display: none; }
+}
+@media (max-width: 700px) {
+  .sheet, .standby-shell { padding: 16px; }
+  .standby-clock-module { padding: 20px 18px; }
+  .capsule-bar { grid-template-columns: 1fr auto; border-radius: var(--radius-module); gap: 12px; }
+  .capsule-search { grid-column: 1 / -1; border-left-width: medium; border-left-style: none; border-left-color: currentcolor; border-top: 1px solid var(--line-soft); padding-left: 0px; padding-top: 10px; order: 3; }
+  .wire-module { grid-template-columns: 1fr; }
+  .module-metrics { border-left-width: medium; border-left-style: none; border-left-color: currentcolor; border-top: 1px solid var(--line-soft); padding-left: 0px; padding-top: 12px; flex-flow: wrap; }
+  .col-cat { display: none; }
+  .ledger-row { grid-template-columns: 28px minmax(0px, 1fr) auto 64px; gap: 8px; }
+}
+
+</style></head>
+  <body>
+    <div id="root"><div class="sheet"><header class="sheet-header"><div class="brand-wrap"><h1 class="brand-title">WorkHub</h1><span class="brand-sub">Boa tarde · seg., 21 de dez.</span></div><nav class="header-controls" aria-label="Controles do painel"><button type="button" class="text-action">Descanso</button><button type="button" class="text-action active">Notas</button><button type="button" class="text-action">Exportar</button><button type="button" class="text-action">Importar</button><input type="file" accept="application/json" style="display: none;"><button type="button" class="menu-lines" title="Mudar para tema escuro" aria-label="Alternar tema"><span></span><span></span><span></span></button></nav></header><section class="capsule-bar" aria-label="Relógio e busca rápida"><div class="capsule-clock-group"><button type="button" class="circle-btn" title="Alternar tema claro/escuro" aria-label="Alternar tema"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-minus"><path d="M5 12h14"></path></svg></button><span class="capsule-clock">12:35</span><button type="button" class="circle-btn" title="Adicionar novo link" aria-label="Adicionar novo link"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></button></div><div class="capsule-search"><input type="text" class="capsule-search-input" placeholder="Filtrar ferramentas, domínios ou tags..." aria-label="Filtrar ferramentas" value=""><span class="kbd-mono">/</span></div><div class="capsule-ring" title="9 de 18 links fixados como favoritos"><svg width="60" height="60" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" class="ring-track"></circle><circle cx="30" cy="30" r="26" class="ring-fill" stroke-dasharray="163.36281798666926" stroke-dashoffset="81.68140899333463"></circle></svg><span class="ring-label">50%</span></div></section><section class="modules-grid "><article class="wire-module"><div class="module-col-left"><div class="module-head"><div><h2 class="module-title">Módulos</h2><p class="module-status">Ativos (6)</p></div><button type="button" class="text-action">Reset</button></div><div class="schematic-panels" role="group" aria-label="Mapa de categorias"><button type="button" class="schematic-col " title="Suporte/TRE-CE: 5 links"><span class="schematic-label">SU</span><span class="schematic-stack"><span class="schematic-cell filled"></span><span class="schematic-cell filled"></span><span class="schematic-cell filled"></span><span class="schematic-cell filled"></span><span class="schematic-cell "></span></span><span class="schematic-count">5</span></button><button type="button" class="schematic-col " title="E-mail e agenda: 3 links"><span class="schematic-label">EM</span><span class="schematic-stack"><span class="schematic-cell filled"></span><span class="schematic-cell filled"></span><span class="schematic-cell filled"></span><span class="schematic-cell "></span><span class="schematic-cell "></span></span><span class="schematic-count">3</span></button><button type="button" class="schematic-col " title="Projetos: 2 links"><span class="schematic-label">PR</span><span class="schematic-stack"><span class="schematic-cell filled"></span><span class="schematic-cell filled"></span><span class="schematic-cell "></span><span class="schematic-cell "></span><span class="schematic-cell "></span></span><span class="schematic-count">2</span></button><button type="button" class="schematic-col " title="Design: 2 links"><span class="schematic-label">DE</span><span class="schematic-stack"><span class="schematic-cell filled"></span><span class="schematic-cell filled"></span><span class="schematic-cell "></span><span class="schematic-cell "></span><span class="schematic-cell "></span></span><span class="schematic-count">2</span></button><button type="button" class="schematic-col " title="Estudos: 0 links"><span class="schematic-label">ES</span><span class="schematic-stack"><span class="schematic-cell "></span><span class="schematic-cell "></span><span class="schematic-cell "></span><span class="schematic-cell "></span><span class="schematic-cell "></span></span><span class="schematic-count">0</span></button><button type="button" class="schematic-col " title="Ferramentas IA: 6 links"><span class="schematic-label">IA</span><span class="schematic-stack"><span class="schematic-cell filled"></span><span class="schematic-cell filled"></span><span class="schematic-cell filled"></span><span class="schematic-cell filled"></span><span class="schematic-cell filled"></span></span><span class="schematic-count">6</span></button></div></div><div class="module-metrics"><div class="metric-item"><span class="metric-label">Total de Links</span><span class="metric-value">18</span></div><div class="metric-item"><span class="metric-label">Favoritos (ON)</span><span class="metric-value">9/18</span></div><div class="metric-item"><span class="metric-label">Tema</span><div class="theme-switch-group"><span class="theme-switch-label" data-side="light">Claro</span><button type="button" role="switch" aria-checked="false" aria-label="Alternar entre tema claro e escuro" class="theme-toggle"><span class="theme-toggle-knob" aria-hidden="true"></span></button><span class="theme-switch-label" data-side="dark">Escuro</span></div></div></div></article><section class="wire-module notes-module" aria-label="Notas rápidas"><div class="module-head"><div><h2 class="module-title">Notas Rápidas</h2><p class="module-status">Salvo localmente</p></div><div style="display: flex; gap: 12px;"><button type="button" class="text-action">Copiar</button><button type="button" class="text-action">Limpar</button></div></div><textarea class="notes-textarea" placeholder="Anote tarefas rápidas, comandos, links temporários..." spellcheck="false"># Notas do dia
+- Checar chamados pendentes no ServiceNow
+- Conferir agenda no Google Calendar e e-mails
+- Adicionar primeiros links na seção Estudos
+</textarea><div class="notes-footer"><span>Buffer ativo</span><span>5L · 149C</span></div></section></section><section aria-label="Lista de ferramentas"><div class="ledger-toolbar"><button type="button" class="add-btn-mono">+ADD</button><div class="ledger-filters" role="tablist" aria-label="Filtrar categoria"><button type="button" class="filter-tab active">Todas (18)</button><button type="button" class="filter-tab ">Favoritos (9)</button><button type="button" class="filter-tab ">Suporte/TRE-CE</button><button type="button" class="filter-tab ">E-mail e agenda</button><button type="button" class="filter-tab ">Projetos</button><button type="button" class="filter-tab ">Design</button><button type="button" class="filter-tab ">Estudos</button><button type="button" class="filter-tab ">Ferramentas IA</button></div></div><div class="ledger"><div class="ledger-row is-fav"><span class="col-idx">01</span><a href="https://g4fprod.service-now.com/welcome.do" target="_blank" rel="noopener noreferrer" class="col-name">ServiceNow</a><span class="col-cat">Suporte/TRE-CE</span><a href="https://g4fprod.service-now.com/welcome.do" target="_blank" rel="noopener noreferrer" class="col-domain">g4fprod.service-now.com</a><span class="col-tag">[chamados]</span><div class="col-actions"><button type="button" class="row-text-btn">Edit</button><button type="button" class="row-text-btn">Del</button></div><button type="button" class="pill-toggle is-on" aria-pressed="true" title="Remover dos favoritos"><span class="knob" aria-hidden="true"></span><span class="toggle-text">ON</span></button></div><div class="ledger-row "><span class="col-idx">02</span><a href="https://espaco-do-servidor.tre-ce.jus.br/aplicativos-e-sistemas/relacao-de-servidores" target="_blank" rel="noopener noreferrer" class="col-name">Relação dos Servidores</a><span class="col-cat">Suporte/TRE-CE</span><a href="https://espaco-do-servidor.tre-ce.jus.br/aplicativos-e-sistemas/relacao-de-servidores" target="_blank" rel="noopener noreferrer" class="col-domain">espaco-do-servidor.tre-ce.jus.br</a><span class="col-tag">[tre-ce]</span><div class="col-actions"><button type="button" class="row-text-btn">Edit</button><button type="button" class="row-text-btn">Del</button></div><button type="button" class="pill-toggle is-off" aria-pressed="false" title="Fixar nos favoritos"><span class="knob" aria-hidden="true"></span><span class="toggle-text">OFF</span></button></div><div class="ledger-row is-fav"><span class="col-idx">03</span><a href="https://are.tre-ce.jus.br/my.policy" target="_blank" rel="noopener noreferrer" class="col-name">ARE TRE-CE</a><span class="col-cat">Suporte/TRE-CE</span><a href="https://are.tre-ce.jus.br/my.policy" target="_blank" rel="noopener noreferrer" class="col-domain">are.tre-ce.jus.br</a><span class="col-tag">[acesso]</span><div class="col-actions"><button type="button" class="row-text-btn">Edit</button><button type="button" class="row-text-btn">Del</button></div><button type="button" class="pill-toggle is-on" aria-pressed="true" title="Remover dos favoritos"><span class="knob" aria-hidden="true"></span><span class="toggle-text">ON</span></button></div><div class="ledger-row "><span class="col-idx">04</span><a href="https://platform.senior.com.br/login/?redirectTo=https%3A%2F%2Fplatform.senior.com.br%2Fsenior-x%2F%23%2F&amp;tenant=g4f.com.br" target="_blank" rel="noopener noreferrer" class="col-name">Senior X (G4F)</a><span class="col-cat">Suporte/TRE-CE</span><a href="https://platform.senior.com.br/login/?redirectTo=https%3A%2F%2Fplatform.senior.com.br%2Fsenior-x%2F%23%2F&amp;tenant=g4f.com.br" target="_blank" rel="noopener noreferrer" class="col-domain">platform.senior.com.br</a><span class="col-tag">[rh/g4f]</span><div class="col-actions"><button type="button" class="row-text-btn">Edit</button><button type="button" class="row-text-btn">Del</button></div><button type="button" class="pill-toggle is-off" aria-pressed="false" title="Fixar nos favoritos"><span class="knob" aria-hidden="true"></span><span class="toggle-text">OFF</span></button></div><div class="ledger-row "><span class="col-idx">05</span><a href="https://g4fcorp.service-now.com/esc" target="_blank" rel="noopener noreferrer" class="col-name">ServiceNow ESC G4F</a><span class="col-cat">Suporte/TRE-CE</span><a href="https://g4fcorp.service-now.com/esc" target="_blank" rel="noopener noreferrer" class="col-domain">g4fcorp.service-now.com</a><span class="col-tag">[portal]</span><div class="col-actions"><button type="button" class="row-text-btn">Edit</button><button type="button" class="row-text-btn">Del</button></div><button type="button" class="pill-toggle is-off" aria-pressed="false" title="Fixar nos favoritos"><span class="knob" aria-hidden="true"></span><span class="toggle-text">OFF</span></button></div><div class="ledger-row is-fav"><span class="col-idx">06</span><a href="https://mail.google.com/" target="_blank" rel="noopener noreferrer" class="col-name">Gmail</a><span class="col-cat">E-mail e agenda</span><a href="https://mail.google.com/" target="_blank" rel="noopener noreferrer" class="col-domain">mail.google.com</a><span class="col-tag">[mail]</span><div class="col-actions"><button type="button" class="row-text-btn">Edit</button><button type="button" class="row-text-btn">Del</button></div><button type="button" class="pill-toggle is-on" aria-pressed="true" title="Remover dos favoritos"><span class="knob" aria-hidden="true"></span><span class="toggle-text">ON</span></button></div><div class="ledger-row is-fav"><span class="col-idx">07</span><a href="https://calendar.google.com/" target="_blank" rel="noopener noreferrer" class="col-name">Google Calendar</a><span class="col-cat">E-mail e agenda</span><a href="https://calendar.google.com/" target="_blank" rel="noopener noreferrer" class="col-domain">calendar.google.com</a><span class="col-tag">[agenda]</span><div class="col-actions"><button type="button" class="row-text-btn">Edit</button><button type="button" class="row-text-btn">Del</button></div><button type="button" class="pill-toggle is-on" aria-pressed="true" title="Remover dos favoritos"><span class="knob" aria-hidden="true"></span><span class="toggle-text">ON</span></button></div><div class="ledger-row "><span class="col-idx">08</span><a href="https://outlook.live.com/mail/" target="_blank" rel="noopener noreferrer" class="col-name">Outlook</a><span class="col-cat">E-mail e agenda</span><a href="https://outlook.live.com/mail/" target="_blank" rel="noopener noreferrer" class="col-domain">outlook.live.com</a><span class="col-tag">[mail]</span><div class="col-actions"><button type="button" class="row-text-btn">Edit</button><button type="button" class="row-text-btn">Del</button></div><button type="button" class="pill-toggle is-off" aria-pressed="false" title="Fixar nos favoritos"><span class="knob" aria-hidden="true"></span><span class="toggle-text">OFF</span></button></div><div class="ledger-row is-fav"><span class="col-idx">09</span><a href="https://github.com/nesk4w" target="_blank" rel="noopener noreferrer" class="col-name">GitHub</a><span class="col-cat">Projetos</span><a href="https://github.com/nesk4w" target="_blank" rel="noopener noreferrer" class="col-domain">github.com</a><span class="col-tag">[git]</span><div class="col-actions"><button type="button" class="row-text-btn">Edit</button><button type="button" class="row-text-btn">Del</button></div><button type="button" class="pill-toggle is-on" aria-pressed="true" title="Remover dos favoritos"><span class="knob" aria-hidden="true"></span><span class="toggle-text">ON</span></button></div><div class="ledger-row is-fav"><span class="col-idx">10</span><a href="https://vercel.com/dashboard" target="_blank" rel="noopener noreferrer" class="col-name">Vercel</a><span class="col-cat">Projetos</span><a href="https://vercel.com/dashboard" target="_blank" rel="noopener noreferrer" class="col-domain">vercel.com</a><span class="col-tag">[deploy]</span><div class="col-actions"><button type="button" class="row-text-btn">Edit</button><button type="button" class="row-text-btn">Del</button></div><button type="button" class="pill-toggle is-on" aria-pressed="true" title="Remover dos favoritos"><span class="knob" aria-hidden="true"></span><span class="toggle-text">ON</span></button></div><div class="ledger-row is-fav"><span class="col-idx">11</span><a href="https://www.figma.com/" target="_blank" rel="noopener noreferrer" class="col-name">Figma</a><span class="col-cat">Design</span><a href="https://www.figma.com/" target="_blank" rel="noopener noreferrer" class="col-domain">figma.com</a><span class="col-tag">[ui]</span><div class="col-actions"><button type="button" class="row-text-btn">Edit</button><button type="button" class="row-text-btn">Del</button></div><button type="button" class="pill-toggle is-on" aria-pressed="true" title="Remover dos favoritos"><span class="knob" aria-hidden="true"></span><span class="toggle-text">ON</span></button></div><div class="ledger-row "><span class="col-idx">12</span><a href="https://www.canva.com/" target="_blank" rel="noopener noreferrer" class="col-name">Canva</a><span class="col-cat">Design</span><a href="https://www.canva.com/" target="_blank" rel="noopener noreferrer" class="col-domain">canva.com</a><span class="col-tag">[arte]</span><div class="col-actions"><button type="button" class="row-text-btn">Edit</button><button type="button" class="row-text-btn">Del</button></div><button type="button" class="pill-toggle is-off" aria-pressed="false" title="Fixar nos favoritos"><span class="knob" aria-hidden="true"></span><span class="toggle-text">OFF</span></button></div><div class="ledger-row is-fav"><span class="col-idx">13</span><a href="https://antigravity.google.com/remote" target="_blank" rel="noopener noreferrer" class="col-name">Antigravity</a><span class="col-cat">Ferramentas IA</span><a href="https://antigravity.google.com/remote" target="_blank" rel="noopener noreferrer" class="col-domain">antigravity.google.com</a><span class="col-tag">[agent]</span><div class="col-actions"><button type="button" class="row-text-btn">Edit</button><button type="button" class="row-text-btn">Del</button></div><button type="button" class="pill-toggle is-on" aria-pressed="true" title="Remover dos favoritos"><span class="knob" aria-hidden="true"></span><span class="toggle-text">ON</span></button></div><div class="ledger-row is-fav"><span class="col-idx">14</span><a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer" class="col-name">Gemini</a><span class="col-cat">Ferramentas IA</span><a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer" class="col-domain">gemini.google.com</a><span class="col-tag">[ai]</span><div class="col-actions"><button type="button" class="row-text-btn">Edit</button><button type="button" class="row-text-btn">Del</button></div><button type="button" class="pill-toggle is-on" aria-pressed="true" title="Remover dos favoritos"><span class="knob" aria-hidden="true"></span><span class="toggle-text">ON</span></button></div><div class="ledger-row "><span class="col-idx">15</span><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" class="col-name">ChatGPT</a><span class="col-cat">Ferramentas IA</span><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" class="col-domain">chatgpt.com</a><span class="col-tag">[ai]</span><div class="col-actions"><button type="button" class="row-text-btn">Edit</button><button type="button" class="row-text-btn">Del</button></div><button type="button" class="pill-toggle is-off" aria-pressed="false" title="Fixar nos favoritos"><span class="knob" aria-hidden="true"></span><span class="toggle-text">OFF</span></button></div><div class="ledger-row "><span class="col-idx">16</span><a href="https://copilot.microsoft.com/" target="_blank" rel="noopener noreferrer" class="col-name">Copilot</a><span class="col-cat">Ferramentas IA</span><a href="https://copilot.microsoft.com/" target="_blank" rel="noopener noreferrer" class="col-domain">copilot.microsoft.com</a><span class="col-tag">[ai]</span><div class="col-actions"><button type="button" class="row-text-btn">Edit</button><button type="button" class="row-text-btn">Del</button></div><button type="button" class="pill-toggle is-off" aria-pressed="false" title="Fixar nos favoritos"><span class="knob" aria-hidden="true"></span><span class="toggle-text">OFF</span></button></div><div class="ledger-row "><span class="col-idx">17</span><a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer" class="col-name">Google AI Studio</a><span class="col-cat">Ferramentas IA</span><a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer" class="col-domain">aistudio.google.com</a><span class="col-tag">[studio]</span><div class="col-actions"><button type="button" class="row-text-btn">Edit</button><button type="button" class="row-text-btn">Del</button></div><button type="button" class="pill-toggle is-off" aria-pressed="false" title="Fixar nos favoritos"><span class="knob" aria-hidden="true"></span><span class="toggle-text">OFF</span></button></div><div class="ledger-row "><span class="col-idx">18</span><a href="https://suno.com/" target="_blank" rel="noopener noreferrer" class="col-name">Suno</a><span class="col-cat">Ferramentas IA</span><a href="https://suno.com/" target="_blank" rel="noopener noreferrer" class="col-domain">suno.com</a><span class="col-tag">[audio]</span><div class="col-actions"><button type="button" class="row-text-btn">Edit</button><button type="button" class="row-text-btn">Del</button></div><button type="button" class="pill-toggle is-off" aria-pressed="false" title="Fixar nos favoritos"><span class="knob" aria-hidden="true"></span><span class="toggle-text">OFF</span></button></div></div></section></div></div>
+    
+  
+
+</body></html>
