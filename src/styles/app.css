@@ -825,6 +825,106 @@ a {
   z-index: 60;
 }
 
+/* Alarm Modal & Ringing Overlay */
+.alarm-modal-card {
+  max-width: 500px;
+}
+
+.alarm-form {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.alarm-form-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.alarm-submit-btn {
+  height: 34px;
+  flex-shrink: 0;
+}
+
+.alarm-list {
+  max-height: 260px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.alarm-empty {
+  padding: 20px 18px;
+  font-size: 12px;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.alarm-row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto 64px;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 18px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.alarm-row:last-child {
+  border-bottom: none;
+}
+
+.alarm-row-time {
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: var(--ink-muted);
+}
+
+.alarm-row-label {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.alarm-row.is-active .alarm-row-time,
+.alarm-row.is-active .alarm-row-label {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.alarm-ring-card {
+  max-width: 420px;
+  padding: 26px 24px 22px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.alarm-ring-time {
+  font-size: 56px;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.alarm-ring-label {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.alarm-ring-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
 /* Standby / Presentation Screen */
 .standby-shell {
   min-height: 100vh;

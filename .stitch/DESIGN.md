@@ -1,5 +1,5 @@
 ---
-name: WorkHub Monochrome Wireframe
+name: WorkHub Arosh Monochrome Wireframe
 colors:
   background: '#eef0e8'
   on-background: '#1c1f1a'

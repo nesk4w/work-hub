@@ -8,14 +8,54 @@ import {
 import { LinkModal } from './components/LinkModal';
 import { QuickNotes } from './components/QuickNotes';
 import { StandbyScreen } from './components/StandbyScreen';
-import type { BackupPayload, WorkLink } from './types';
+import { AlarmModal } from './components/AlarmModal';
+import type { AlarmItem, BackupPayload, WorkLink } from './types';
 
 const STORAGE_KEYS = {
   links: 'workhub_links_v2',
   notes: 'workhub_notes_v2',
   theme: 'workhub_theme_v1',
   showNotes: 'workhub_show_notes_v1',
+  alarms: 'workhub_alarms_v1',
 };
+
+function getInitialAlarms(): AlarmItem[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.alarms);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function playAlarmChime() {
+  try {
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const notes = [880, 1174.66, 880];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.22);
+      gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + i * 0.22 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.22 + 0.2);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + i * 0.22);
+      osc.stop(ctx.currentTime + i * 0.22 + 0.21);
+    });
+    window.setTimeout(() => {
+      ctx.close().catch(() => {});
+    }, 1000);
+  } catch {
+    // ignore audio restrictions
+  }
+}
 
 const CATEGORY_SHORT: Record<string, string> = {
   'Suporte/TRE-CE': 'SU',
@@ -98,16 +138,49 @@ export const App: React.FC = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingLink, setEditingLink] = useState<WorkLink | null>(null);
   const [modalDefaultCategory, setModalDefaultCategory] = useState<string | undefined>(undefined);
+  const [alarms, setAlarms] = useState<AlarmItem[]>(getInitialAlarms);
+  const [alarmModalOpen, setAlarmModalOpen] = useState(false);
+  const [ringingAlarm, setRingingAlarm] = useState<AlarmItem | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [now, setNow] = useState(() => new Date());
 
   const searchRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const lastFiredMinuteRef = useRef<string>('');
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 1000);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.alarms, JSON.stringify(alarms));
+    } catch {
+      // ignore
+    }
+  }, [alarms]);
+
+  useEffect(() => {
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const currentTime = `${hh}:${mm}`;
+    const minuteKey = `${now.toDateString()}_${currentTime}`;
+    if (lastFiredMinuteRef.current === minuteKey) return;
+
+    const match = alarms.find((a) => a.enabled && a.time === currentTime);
+    if (match) {
+      lastFiredMinuteRef.current = minuteKey;
+      setRingingAlarm(match);
+      playAlarmChime();
+    }
+  }, [now, alarms]);
+
+  useEffect(() => {
+    if (!ringingAlarm) return;
+    const chimeTimer = window.setInterval(playAlarmChime, 2200);
+    return () => window.clearInterval(chimeTimer);
+  }, [ringingAlarm]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -266,6 +339,7 @@ export const App: React.FC = () => {
       links,
       notes,
       theme,
+      alarms,
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: 'application/json',
@@ -273,7 +347,7 @@ export const App: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `workhub-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `workhub-arosh-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
     notify('Backup JSON exportado');
@@ -291,6 +365,7 @@ export const App: React.FC = () => {
         }
         setLinks(parsed.links);
         if (typeof parsed.notes === 'string') setNotes(parsed.notes);
+        if (Array.isArray(parsed.alarms)) setAlarms(parsed.alarms);
         if (parsed.theme === 'light' || parsed.theme === 'dark') {
           setTheme(parsed.theme);
         }
@@ -304,6 +379,57 @@ export const App: React.FC = () => {
     reader.readAsText(file);
   };
 
+  const handleAddAlarm = (time: string, label: string) => {
+    const newAlarm: AlarmItem = {
+      id: `alarm_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      time,
+      label,
+      enabled: true,
+    };
+    setAlarms((prev) => [...prev, newAlarm]);
+    notify(`Alarme ${time} ativado`);
+  };
+
+  const handleToggleAlarm = (id: string) => {
+    setAlarms((prev) =>
+      prev.map((a) => (a.id === id ? { ...a, enabled: !a.enabled } : a)),
+    );
+  };
+
+  const handleDeleteAlarm = (id: string) => {
+    setAlarms((prev) => prev.filter((a) => a.id !== id));
+    notify('Alarme removido');
+  };
+
+  const handleSnoozeAlarm = () => {
+    if (!ringingAlarm) return;
+    const target = new Date(Date.now() + 5 * 60 * 1000);
+    const hh = String(target.getHours()).padStart(2, '0');
+    const mm = String(target.getMinutes()).padStart(2, '0');
+    const snoozeTime = `${hh}:${mm}`;
+    setAlarms((prev) => [
+      ...prev,
+      {
+        id: `alarm_snooze_${Date.now()}`,
+        time: snoozeTime,
+        label: `${ringingAlarm.label} (soneca)`,
+        enabled: true,
+      },
+    ]);
+    setRingingAlarm(null);
+    notify(`Soneca definida para ${snoozeTime}`);
+  };
+
+  const nextAlarmLabel = useMemo(() => {
+    const active = alarms.filter((a) => a.enabled).sort((a, b) => a.time.localeCompare(b.time));
+    if (active.length === 0) return null;
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const cur = `${hh}:${mm}`;
+    const upcoming = active.find((a) => a.time > cur) ?? active[0];
+    return upcoming.time;
+  }, [alarms, now]);
+
   const timeFormatted = now.toLocaleTimeString('pt-BR', {
     hour: '2-digit',
     minute: '2-digit',
@@ -315,16 +441,62 @@ export const App: React.FC = () => {
   });
   const greeting = getGreeting(now.getHours());
 
+  const alarmOverlays = (
+    <>
+      <AlarmModal
+        isOpen={alarmModalOpen}
+        alarms={alarms}
+        onClose={() => setAlarmModalOpen(false)}
+        onAdd={handleAddAlarm}
+        onToggle={handleToggleAlarm}
+        onDelete={handleDeleteAlarm}
+        onTestSound={playAlarmChime}
+      />
+
+      {ringingAlarm && (
+        <div className="modal-backdrop" role="alertdialog" aria-modal="true" aria-label="Alarme tocando">
+          <div className="modal-card alarm-ring-card">
+            <span className="metric-label">Despertador</span>
+            <div className="alarm-ring-time">{ringingAlarm.time}</div>
+            <div className="alarm-ring-label">{ringingAlarm.label}</div>
+            <div className="alarm-ring-actions">
+              <button type="button" className="btn-wire" onClick={handleSnoozeAlarm}>
+                Soneca +5m
+              </button>
+              <button
+                type="button"
+                className="btn-wire solid"
+                onClick={() => setRingingAlarm(null)}
+              >
+                Desligar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+
   if (viewMode === 'standby') {
     return (
-      <StandbyScreen
-        now={now}
-        theme={theme}
-        linksCount={links.length}
-        favoriteCount={favoriteCount}
-        onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
-        onExit={() => setViewMode('dashboard')}
-      />
+      <>
+        <StandbyScreen
+          now={now}
+          theme={theme}
+          linksCount={links.length}
+          favoriteCount={favoriteCount}
+          nextAlarmLabel={nextAlarmLabel}
+          onOpenAlarms={() => setAlarmModalOpen(true)}
+          onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+          onExit={() => setViewMode('dashboard')}
+        />
+        {alarmOverlays}
+        {toast && (
+          <div className="toast" role="status" aria-live="polite">
+            {toast}
+          </div>
+        )}
+      </>
     );
   }
 
@@ -332,13 +504,20 @@ export const App: React.FC = () => {
     <div className="sheet">
       <header className="sheet-header">
         <div className="brand-wrap">
-          <h1 className="brand-title">WorkHub</h1>
+          <h1 className="brand-title">WorkHub Arosh</h1>
           <span className="brand-sub">
             {greeting} · {dateFormatted}
           </span>
         </div>
 
         <nav className="header-controls" aria-label="Controles do painel">
+          <button
+            type="button"
+            className={`text-action ${nextAlarmLabel ? 'active' : ''}`}
+            onClick={() => setAlarmModalOpen(true)}
+          >
+            {nextAlarmLabel ? `Alarme ${nextAlarmLabel}` : 'Alarme'}
+          </button>
           <button
             type="button"
             className="text-action"
@@ -702,6 +881,8 @@ export const App: React.FC = () => {
         }}
         onSave={handleSaveLink}
       />
+
+      {alarmOverlays}
 
       {toast && (
         <div className="toast" role="status" aria-live="polite">

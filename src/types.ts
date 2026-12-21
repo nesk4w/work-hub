@@ -13,4 +13,12 @@ export interface BackupPayload {
   links: WorkLink[];
   notes: string;
   theme: 'light' | 'dark';
+  alarms?: AlarmItem[];
+}
+
+export interface AlarmItem {
+  id: string;
+  time: string;
+  label: string;
+  enabled: boolean;
 }

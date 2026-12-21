@@ -13,6 +13,8 @@ interface StandbyScreenProps {
   theme: 'light' | 'dark';
   linksCount: number;
   favoriteCount: number;
+  nextAlarmLabel: string | null;
+  onOpenAlarms: () => void;
   onToggleTheme: () => void;
   onExit: () => void;
 }
@@ -81,6 +83,8 @@ export const StandbyScreen: React.FC<StandbyScreenProps> = ({
   theme,
   linksCount,
   favoriteCount,
+  nextAlarmLabel,
+  onOpenAlarms,
   onToggleTheme,
   onExit,
 }) => {
@@ -153,13 +157,17 @@ export const StandbyScreen: React.FC<StandbyScreenProps> = ({
     <div className="standby-shell" aria-label="Tela de descanso e apresentação">
       <header className="sheet-header">
         <div className="brand-wrap">
-          <h1 className="brand-title">WorkHub</h1>
+          <h1 className="brand-title">WorkHub Arosh</h1>
           <span className="brand-sub">
             Modo apresentação · {getGreeting(now.getHours())}
           </span>
         </div>
 
         <div className="header-controls">
+          <button type="button" className="text-action" onClick={onOpenAlarms}>
+            {nextAlarmLabel ? `Alarme ${nextAlarmLabel}` : 'Alarme'}
+          </button>
+
           <div className="theme-switch-group">
             <span className="theme-switch-label" data-side="light">
               Claro
@@ -300,8 +308,10 @@ export const StandbyScreen: React.FC<StandbyScreenProps> = ({
                 </span>
               </div>
               <div className="metric-item">
-                <span className="metric-label">Status</span>
-                <span className="metric-value">ATIVO</span>
+                <span className="metric-label">Despertador</span>
+                <span className="metric-value">
+                  {nextAlarmLabel ?? 'OFF'}
+                </span>
               </div>
             </div>
           </article>
