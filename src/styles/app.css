@@ -642,7 +642,161 @@ a {
   border-bottom-color: var(--ink);
 }
 
-/* Hairline Ledger Table */
+/* Chave Seletora de Visualização (Lista / Grid) */
+.view-switch-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.view-switch-label {
+  font-size: 10px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  user-select: none;
+  transition: color 0.14s ease;
+}
+
+.view-switch-label.active {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.view-toggle {
+  position: relative;
+  width: 48px;
+  height: 24px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--line);
+  background: var(--toggle-on-bg);
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.view-toggle-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  transition: left 0.16s ease;
+}
+
+.view-toggle.is-grid .view-toggle-knob {
+  left: 26px;
+}
+
+/* Grid View — Wireframe Cards */
+.links-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(238px, 1fr));
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.grid-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 13px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  background: transparent;
+  transition: background-color 0.12s ease;
+  min-width: 0;
+}
+
+.grid-card:hover {
+  background: var(--bg-elevated);
+}
+
+.grid-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.grid-card-cat {
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.grid-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.grid-card-title {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.grid-card.is-fav .grid-card-title {
+  font-weight: 700;
+}
+
+.grid-card-title:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.grid-card-domain {
+  font-size: 11px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.grid-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.grid-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.grid-card-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.grid-card:hover .grid-card-actions {
+  opacity: 1;
+}
+
+/* Ledger Row Base */
 .ledger {
   border-top: 1px solid var(--line);
   display: flex;

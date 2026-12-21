@@ -28,6 +28,7 @@ const STORAGE_KEYS = {
   brand: 'workhub_brand_v1',
   notes: 'workhub_notes_v2',
   theme: 'workhub_theme_v1',
+  layout: 'workhub_layout_v1',
   showNotes: 'workhub_show_notes_v1',
   alarms: 'workhub_alarms_v1',
 };
@@ -170,6 +171,13 @@ export const App: React.FC = () => {
       return 'dashboard';
     }
   });
+  const [viewLayout, setViewLayout] = useState<'list' | 'grid'>(() => {
+    try {
+      return localStorage.getItem(STORAGE_KEYS.layout) === 'grid' ? 'grid' : 'list';
+    } catch {
+      return 'list';
+    }
+  });
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('Todas');
   const [modalOpen, setModalOpen] = useState(false);
@@ -191,6 +199,14 @@ export const App: React.FC = () => {
     const timer = window.setInterval(() => setNow(new Date()), 1000);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.layout, viewLayout);
+    } catch {
+      // ignore
+    }
+  }, [viewLayout]);
 
   useEffect(() => {
     document.title = `${brandName} — Painel de Ferramentas`;
@@ -867,7 +883,7 @@ export const App: React.FC = () => {
 
       <section aria-label="Lista de ferramentas">
         <div className="ledger-toolbar">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
             <button
               type="button"
               className="add-btn-mono"
@@ -883,6 +899,25 @@ export const App: React.FC = () => {
             >
               +ADD
             </button>
+
+            <div className="view-switch-group">
+              <span className={`view-switch-label ${viewLayout === 'list' ? 'active' : ''}`}>
+                Lista
+              </span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={viewLayout === 'grid'}
+                aria-label="Alternar entre visualização em lista e grid"
+                className={`view-toggle ${viewLayout === 'grid' ? 'is-grid' : ''}`}
+                onClick={() => setViewLayout((v) => (v === 'list' ? 'grid' : 'list'))}
+              >
+                <span className="view-toggle-knob" aria-hidden="true" />
+              </button>
+              <span className={`view-switch-label ${viewLayout === 'grid' ? 'active' : ''}`}>
+                Grid
+              </span>
+            </div>
 
             {(links.length > 0 || categories.length > 0) && (
               <button
@@ -924,8 +959,8 @@ export const App: React.FC = () => {
           </div>
         </div>
 
-        <div className="ledger">
-          {filteredLinks.length === 0 ? (
+        {filteredLinks.length === 0 ? (
+          <div className="ledger">
             <div className="ledger-row is-empty">
               <span className="col-idx">--</span>
               <span>
@@ -971,8 +1006,84 @@ export const App: React.FC = () => {
                 </button>
               </div>
             </div>
-          ) : (
-            filteredLinks.map((link, idx) => (
+          </div>
+        ) : viewLayout === 'grid' ? (
+          <div className="links-grid">
+            {filteredLinks.map((link, idx) => (
+              <article
+                key={link.id}
+                className={`grid-card ${link.favorite ? 'is-fav' : ''}`}
+              >
+                <div className="grid-card-top">
+                  <span className="col-idx">{String(idx + 1).padStart(2, '0')}</span>
+                  <span className="grid-card-cat">{link.category}</span>
+                </div>
+
+                <div className="grid-card-body">
+                  <a
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="grid-card-title"
+                  >
+                    {link.title}
+                  </a>
+                  <a
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="grid-card-domain"
+                  >
+                    {extractDomain(link.url)}
+                  </a>
+                </div>
+
+                <div className="grid-card-footer">
+                  <div className="grid-card-meta">
+                    <span className="col-tag">{link.tag ? `[${link.tag}]` : '—'}</span>
+                    <div className="grid-card-actions">
+                      <button
+                        type="button"
+                        className="row-text-btn"
+                        onClick={() => {
+                          setEditingLink(link);
+                          setModalDefaultCategory(undefined);
+                          setModalOpen(true);
+                        }}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        className="row-text-btn"
+                        onClick={() => handleDeleteLink(link)}
+                      >
+                        Del
+                      </button>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    className={`pill-toggle ${link.favorite ? 'is-on' : 'is-off'}`}
+                    onClick={() => handleToggleFavorite(link.id)}
+                    aria-pressed={link.favorite}
+                    title={
+                      link.favorite
+                        ? 'Remover dos favoritos'
+                        : 'Fixar nos favoritos'
+                    }
+                  >
+                    <span className="knob" aria-hidden="true" />
+                    <span className="toggle-text">{link.favorite ? 'ON' : 'OFF'}</span>
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="ledger">
+            {filteredLinks.map((link, idx) => (
               <div
                 key={link.id}
                 className={`ledger-row ${link.favorite ? 'is-fav' : ''}`}
@@ -1037,9 +1148,9 @@ export const App: React.FC = () => {
                   <span className="toggle-text">{link.favorite ? 'ON' : 'OFF'}</span>
                 </button>
               </div>
-            ))
-          )}
-        </div>
+            ))}
+          </div>
+        )}
       </section>
 
       <LinkModal
