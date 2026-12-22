@@ -1,0 +1,2034 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AmberDeck — GRiD Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --font-display: 'Space Grotesk', 'Space Mono', -apple-system, sans-serif;
+      --font-mono: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --outer-bg: #050402;
+      --bg: #090703;
+      --bg-panel: #0d0a04;
+      --fg: #f6b93b;
+      --fg-bright: #ffd166;
+      --fg-muted: #c28e26;
+      --fg-dim: #7a5815;
+      --line: #f6b93b;
+      --line-soft: rgba(246, 185, 59, 0.28);
+      --inv-bg: #f6b93b;
+      --inv-fg: #090703;
+      --glow: 0 0 6px rgba(246, 185, 59, 0.35);
+      --glow-strong: 0 0 12px rgba(255, 209, 102, 0.42);
+      --scan-opacity: 0.16;
+      --paper-opacity: 0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+
+    body {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      background-color: var(--outer-bg);
+      color: var(--fg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      line-height: 1.35;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+      overflow: hidden;
+    }
+
+    :root.paper body {
+      background-image:
+        radial-gradient(rgba(28, 31, 26, 0.03) 0.5px, transparent 0.5px),
+        radial-gradient(rgba(120, 110, 90, 0.04) 0.5px, transparent 0.5px),
+        radial-gradient(ellipse at 50% 0%, rgba(255, 255, 250, 0.35), rgba(205, 200, 185, 0.18));
+      background-size: 24px 24px, 37px 37px, 100% 100%;
+      background-position: 0 0, 11px 17px, 0 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9990;
+      opacity: var(--scan-opacity);
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.55) 0px,
+          rgba(0, 0, 0, 0.55) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 0, 0, 0.04) 0px,
+          rgba(0, 255, 0, 0.03) 1px,
+          rgba(0, 120, 255, 0.04) 2px,
+          transparent 3px
+        ),
+        radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(0, 0, 0, 0.48) 100%);
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9991;
+      opacity: var(--paper-opacity);
+      mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 280 280' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.96 0 0 0 0.02  0 0.95 0 0 0.02  0 0 0.90 0 0.02  0 0 0 0.18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+      background-size: 280px 280px;
+    }
+
+    .grid-screen, .standby-screen {
+      width: 100%;
+      max-width: 980px;
+      height: min(780px, calc(100vh - 32px));
+      background-color: var(--bg);
+      border: 2px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    :root:not(.no-glow) .grid-screen,
+    :root:not(.no-glow) .standby-screen {
+      box-shadow:
+        inset 0 0 48px var(--line-soft),
+        0 0 28px var(--line-soft);
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 16px;
+      border-bottom: 2px solid var(--line);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+    }
+
+    .top-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .top-right { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+    .grid-date { color: var(--fg-bright); text-shadow: var(--glow); white-space: nowrap; }
+    .top-sep { color: var(--fg-dim); user-select: none; }
+
+    .brand-btn {
+      background: transparent;
+      border: none;
+      color: var(--fg);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      padding: 0 2px;
+      text-shadow: var(--glow);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-btn:hover { background: var(--inv-bg); color: var(--inv-fg); text-shadow: none; }
+
+    .brand-input {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      color: var(--fg-bright);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 1px 6px;
+      outline: none;
+      width: 180px;
+    }
+
+    .alarm-badge {
+      font-size: 12px;
+      color: var(--fg-bright);
+      cursor: pointer;
+      background: transparent;
+      border: 1px solid var(--line-soft);
+      padding: 1px 7px;
+      font-family: var(--font-mono);
+    }
+    .alarm-badge:hover { background: var(--inv-bg); color: var(--inv-fg); border-color: var(--line); }
+
+    .grid-clock {
+      color: var(--fg-bright);
+      text-shadow: var(--glow);
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .filter-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 16px;
+      border-bottom: 1px solid var(--line-soft);
+      background: var(--bg-panel);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .cat-tabs { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .cat-tabs::-webkit-scrollbar { display: none; }
+
+    .cat-tab {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--fg-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cat-tab:hover { color: var(--fg-bright); border-color: var(--line-soft); }
+    .cat-tab.active { background: var(--inv-bg); color: var(--inv-fg); font-weight: 700; border-color: var(--line); text-shadow: none; }
+
+    .filter-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--line-soft);
+      padding: 2px 8px;
+      min-width: 210px;
+      flex: 0 1 260px;
+      background: var(--bg);
+    }
+    .filter-input-wrap:focus-within { border-color: var(--line); }
+    .filter-prompt { font-size: 11px; font-weight: 700; color: var(--fg-muted); user-select: none; white-space: nowrap; }
+    .filter-input { background: transparent; border: none; outline: none; color: var(--fg-bright); font-family: var(--font-mono); font-size: 12px; width: 100%; caret-color: var(--fg-bright); }
+    .filter-input::placeholder { color: var(--fg-dim); }
+    .inline-clear { background: transparent; border: none; color: var(--fg-muted); font-family: var(--font-mono); font-size: 11px; cursor: pointer; padding: 0 2px; }
+    .inline-clear:hover { color: var(--fg-bright); }
+
+    .directory { flex: 1; overflow-y: auto; padding: 10px 14px; outline: none; }
+    .directory::-webkit-scrollbar { width: 8px; }
+    .directory::-webkit-scrollbar-track { background: var(--bg); border-left: 1px solid var(--line-soft); }
+    .directory::-webkit-scrollbar-thumb { background: var(--fg-muted); }
+
+    .dir-row {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      padding: 3px 10px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--fg);
+      cursor: pointer;
+      border: 1px solid transparent;
+      user-select: none;
+      text-shadow: var(--glow);
+    }
+    .dir-row:hover:not(.selected) { border-color: var(--line-soft); color: var(--fg-bright); }
+    .dir-row.selected { background: var(--inv-bg); color: var(--inv-fg); font-weight: 700; text-shadow: none; box-shadow: var(--glow); }
+    .dir-idx { font-size: 12px; opacity: 0.72; }
+    .dir-title-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .dir-fav { font-size: 12px; flex-shrink: 0; width: 14px; text-align: center; }
+    .dir-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dir-kind { font-size: 13px; text-align: right; white-space: nowrap; letter-spacing: 0.02em; }
+    .dir-empty { height: 100%; min-height: 160px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--fg-muted); font-size: 13px; text-align: center; padding: 24px; }
+
+    .inspector {
+      border-top: 2px solid var(--line);
+      padding: 12px 18px 14px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 230px;
+      gap: 18px;
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+    .inspector-fields { display: grid; grid-template-columns: 108px minmax(0, 1fr); row-gap: 4px; column-gap: 14px; align-items: center; font-size: 13.5px; }
+    .insp-label { color: var(--fg); letter-spacing: 0.02em; }
+    .insp-val { color: var(--fg-bright); text-shadow: var(--glow); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .insp-title-box { border: 1.5px solid var(--line); padding: 2px 8px; font-weight: 700; color: var(--fg-bright); background: var(--bg); display: flex; align-items: center; justify-content: space-between; gap: 10px; max-width: 440px; }
+    .insp-title-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .insp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+
+    .grid-toggle { display: inline-flex; align-items: center; border: 1px solid var(--line); background: transparent; color: var(--fg); font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 8px; cursor: pointer; letter-spacing: 0.05em; }
+    .grid-toggle.on { background: var(--inv-bg); color: var(--inv-fg); text-shadow: none; }
+    .grid-toggle:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .cmd-btn { background: transparent; border: 1px solid var(--line-soft); color: var(--fg); font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; padding: 2px 8px; cursor: pointer; letter-spacing: 0.03em; }
+    .cmd-btn:hover:not(:disabled) { background: var(--inv-bg); color: var(--inv-fg); border-color: var(--line); text-shadow: none; }
+    .cmd-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .cmd-btn.primary { border-color: var(--line); color: var(--fg-bright); }
+
+    .inspector-stats { border-left: 1px solid var(--line-soft); padding-left: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; font-size: 12px; }
+    .stat-line { display: flex; justify-content: space-between; gap: 8px; color: var(--fg-muted); }
+    .stat-line strong { color: var(--fg-bright); font-weight: 700; }
+    .ascii-bar { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; color: var(--fg-bright); text-shadow: var(--glow); white-space: nowrap; }
+
+    .fkey-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 14px; border-top: 1px solid var(--line-soft); background: var(--bg-panel); flex-wrap: wrap; flex-shrink: 0; }
+    .fkey-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .fkey-btn { background: transparent; border: 1px solid var(--line-soft); color: var(--fg); font-family: var(--font-mono); font-size: 11px; padding: 2px 7px; cursor: pointer; letter-spacing: 0.03em; white-space: nowrap; }
+    .fkey-btn:hover, .fkey-btn.active { background: var(--inv-bg); color: var(--inv-fg); border-color: var(--line); font-weight: 700; text-shadow: none; }
+
+    .status-footer { background: var(--inv-bg); color: var(--inv-fg); padding: 7px 16px; text-align: center; font-size: 13px; line-height: 1.35; letter-spacing: 0.02em; flex-shrink: 0; text-shadow: none; }
+    .status-line-sub { font-size: 12px; opacity: 0.9; }
+
+    /* Themes Page */
+    .themes-layout { flex: 1; display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 0; overflow: hidden; }
+    .themes-bay { border-right: 2px solid var(--line); display: flex; flex-direction: column; min-height: 0; background: var(--bg-panel); }
+    .themes-section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 14px; border-bottom: 1px solid var(--line-soft); font-size: 11.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; flex-shrink: 0; }
+    .cartridge-list { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+    .cartridge-empty { padding: 18px 10px; border: 1px dashed var(--line-soft); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 12px; color: var(--fg-muted); }
+    .cartridge-item { border: 1px solid var(--line-soft); padding: 10px; background: var(--bg); cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
+    .cartridge-item.inspected { border: 1.5px solid var(--line); }
+    .cartridge-top { display: flex; align-items: center; gap: 8px; }
+    .swatch-row { display: inline-flex; border: 1px solid var(--line-soft); flex-shrink: 0; }
+    .swatch-row span { width: 12px; height: 12px; display: block; }
+    .cartridge-name { font-weight: 700; font-size: 13px; color: var(--fg-bright); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cartridge-active-tag { margin-left: auto; background: var(--inv-bg); color: var(--inv-fg); font-size: 10px; font-weight: 700; padding: 1px 6px; }
+    .cartridge-meta { font-size: 11px; color: var(--fg-muted); }
+    .cartridge-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+
+    .themes-editor { display: flex; flex-direction: column; min-height: 0; background: var(--bg); }
+    .editor-body { flex: 1; overflow-y: auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 16px; }
+    .color-pickers-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .color-picker-card { border: 1px solid var(--line-soft); padding: 10px; display: flex; flex-direction: column; gap: 8px; font-size: 11px; font-weight: 700; color: var(--fg-muted); }
+    .color-input-row { display: flex; align-items: center; gap: 8px; }
+    .color-swatch-input { width: 34px; height: 30px; padding: 0; border: 1px solid var(--line); background: transparent; cursor: pointer; flex-shrink: 0; }
+    .effects-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .theme-preview { border: 2px solid var(--line); font-size: 12px; overflow: hidden; }
+    .preview-top { display: flex; justify-content: space-between; padding: 6px 10px; border-bottom: 1px solid var(--line); font-weight: 700; }
+    .preview-row { padding: 4px 10px; }
+    .preview-row.active { font-weight: 700; }
+    .preview-foot { padding: 5px 10px; text-align: center; font-size: 11px; font-weight: 700; }
+    .editor-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Modals */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(5, 4, 2, 0.82); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 200; }
+    :root.paper .modal-backdrop { background: rgba(28, 31, 26, 0.45); }
+    .modal-box { width: 100%; max-width: 520px; background: var(--bg); border: 2px solid var(--line); color: var(--fg); display: flex; flex-direction: column; overflow: hidden; }
+    .modal-box.wide { max-width: 640px; }
+    .modal-head { background: var(--inv-bg); color: var(--inv-fg); padding: 6px 14px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+    .modal-close { background: transparent; border: 1px solid var(--inv-fg); color: var(--inv-fg); font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 0 6px; cursor: pointer; }
+    .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; max-height: 70vh; overflow-y: auto; }
+    .field-row { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px; align-items: center; font-size: 13px; }
+    .field-input, .notes-textarea { width: 100%; background: var(--bg); border: 1px solid var(--line); color: var(--fg-bright); font-family: var(--font-mono); font-size: 13px; padding: 6px 9px; outline: none; }
+    .notes-textarea { min-height: 220px; resize: vertical; line-height: 1.5; }
+    .modal-foot { padding: 10px 18px; border-top: 1px solid var(--line-soft); display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+
+    .alarm-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 6px 8px; border-bottom: 1px solid var(--line-soft); font-size: 13px; }
+    .alarm-time { font-weight: 700; color: var(--fg-bright); }
+    .alarm-ring-display { text-align: center; padding: 14px 0; }
+    .alarm-ring-clock { font-size: 52px; font-weight: 700; color: var(--fg-bright); text-shadow: var(--glow-strong); }
+    .help-grid { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 6px 14px; font-size: 13px; }
+    .help-key { color: var(--fg-bright); font-weight: 700; }
+
+    /* Standby */
+    .standby-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; gap: 18px; }
+    .standby-greeting { font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg-muted); }
+    .standby-clock { font-size: clamp(54px, 11vw, 112px); font-weight: 700; color: var(--fg-bright); text-shadow: var(--glow-strong); line-height: 1; letter-spacing: 0.04em; }
+    .standby-date { font-family: var(--font-display); font-size: clamp(18px, 2.8vw, 26px); color: var(--fg); }
+    .standby-weather { border: 1px solid var(--line); padding: 10px 20px; display: inline-flex; align-items: center; gap: 16px; font-size: 13px; margin-top: 8px; }
+    .standby-temp { font-size: 24px; font-weight: 700; color: var(--fg-bright); }
+    .standby-viz { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 16px; border: 1px solid var(--line-soft); cursor: pointer; width: min(500px, 100%); max-width: 100%; background: var(--bg-panel); overflow: hidden; }
+    .standby-viz:hover { border-color: var(--line); }
+    .standby-viz-canvas { width: 100%; max-width: 460px; height: auto; display: block; }
+    .standby-viz-ascii { font-family: var(--font-mono); font-size: clamp(14px, 2.2vw, 20px); letter-spacing: 0.04em; color: var(--fg-bright); text-shadow: var(--glow); line-height: 1.4; min-height: 44px; width: 100%; max-width: 100%; display: flex; align-items: center; justify-content: center; text-align: center; overflow: hidden; white-space: nowrap; }
+    .standby-viz-label { font-size: 10.5px; letter-spacing: 0.08em; color: var(--fg-muted); text-transform: uppercase; }
+
+    .audio-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--line-soft); background: var(--bg-panel); }
+    .audio-tab { background: transparent; border: none; border-right: 1px solid var(--line-soft); color: var(--fg-muted); font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; padding: 8px 10px; cursor: pointer; letter-spacing: 0.04em; }
+    .audio-tab:last-child { border-right: none; }
+    .audio-tab.active { background: var(--inv-bg); color: var(--inv-fg); }
+    .audio-panel { display: flex; flex-direction: column; gap: 12px; }
+    .audio-profile-box { border: 1px solid var(--line-soft); padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+    .audio-profile-title { font-weight: 700; font-size: 13.5px; color: var(--fg-bright); }
+    .audio-profile-desc { font-size: 12px; color: var(--fg-muted); }
+    .audio-status-line { font-size: 11.5px; color: var(--fg); margin-top: 2px; }
+    .audio-btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .audio-radio-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+    .radio-station-list { border: 1px solid var(--line-soft); max-height: 165px; overflow-y: auto; display: flex; flex-direction: column; }
+    .radio-station-item { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; align-items: center; text-align: left; background: transparent; border: none; border-bottom: 1px solid var(--line-soft); color: var(--fg); font-family: var(--font-mono); font-size: 12px; padding: 5px 10px; cursor: pointer; }
+    .radio-station-item:last-child { border-bottom: none; }
+    .radio-station-item:hover:not(.active) { color: var(--fg-bright); background: var(--bg-panel); }
+    .radio-station-item.active { background: var(--inv-bg); color: var(--inv-fg); font-weight: 700; }
+    .radio-station-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .audio-volume-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; align-items: center; border-top: 1px solid var(--line-soft); padding-top: 12px; font-size: 12px; font-weight: 700; }
+    .audio-volume-row input[type='range'] { accent-color: var(--fg); cursor: pointer; }
+    .audio-vol-text { font-size: 11.5px; color: var(--fg-bright); white-space: nowrap; }
+
+    :root.lcd-matrix .grid-screen,
+    :root.lcd-matrix .standby-screen,
+    :root.lcd-matrix .directory,
+    :root.lcd-matrix .inspector,
+    :root.lcd-matrix .filter-strip,
+    :root.lcd-matrix .fkey-bar,
+    :root.lcd-matrix .themes-bay,
+    :root.lcd-matrix .themes-editor {
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(rgba(17, 21, 10, 0.085) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(17, 21, 10, 0.085) 1px, transparent 1px),
+        radial-gradient(ellipse at 50% 42%, rgba(225, 248, 152, 0.16), rgba(34, 48, 10, 0.22));
+      background-size: 4px 4px, 4px 4px, 100% 100%;
+    }
+    :root.lcd-matrix .grid-screen,
+    :root.lcd-matrix .standby-screen {
+      box-shadow:
+        inset 0 0 56px rgba(17, 21, 10, 0.28),
+        0 0 28px var(--line-soft);
+    }
+
+    :root.no-glow .grid-date, :root.no-glow .brand-btn, :root.no-glow .grid-clock,
+    :root.no-glow .dir-row, :root.no-glow .insp-val, :root.no-glow .ascii-bar,
+    :root.no-glow .alarm-ring-clock, :root.no-glow .standby-clock { text-shadow: none; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 720px) {
+      body { padding: 6px; }
+      .grid-screen, .standby-screen { height: calc(100vh - 12px); }
+      .inspector { grid-template-columns: 1fr; gap: 12px; padding: 10px 14px; }
+      .inspector-stats { border-left: none; border-top: 1px solid var(--line-soft); padding-left: 0; padding-top: 10px; }
+      .inspector-fields { grid-template-columns: 82px minmax(0, 1fr); font-size: 12.5px; }
+      .filter-input-wrap { width: 100%; flex: 1 1 100%; }
+      .themes-layout { grid-template-columns: 1fr; overflow-y: auto; }
+      .themes-bay { border-right: none; border-bottom: 2px solid var(--line); max-height: 240px; }
+      .color-pickers-grid { grid-template-columns: 1fr; }
+      .field-row { grid-template-columns: 1fr; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- MAIN DASHBOARD -->
+  <main class="grid-screen" id="dashboardView" aria-label="AmberDeck GRiD Console">
+    <header class="top-bar">
+      <div class="top-left">
+        <span class="grid-date" id="gridDate">--</span>
+        <span class="top-sep">|</span>
+        <button type="button" class="brand-btn" id="brandBtn" title="Clique para editar o nome do painel">AMBERDECK</button>
+        <input type="text" class="brand-input hidden" id="brandInput" maxlength="32" aria-label="Editar nome do painel" />
+      </div>
+      <div class="top-right">
+        <button type="button" class="alarm-badge hidden" id="nextAlarmBadge" title="Gerenciar alarmes">ALM --:--</button>
+        <button type="button" class="grid-clock" id="gridClock" title="Clique para alternar 12h / 24h">--:--</button>
+      </div>
+    </header>
+
+    <section class="filter-strip" aria-label="Filtros e categorias">
+      <nav class="cat-tabs" id="catTabs" aria-label="Categorias"></nav>
+      <label class="filter-input-wrap">
+        <span class="filter-prompt">FILTER&gt;</span>
+        <input type="text" class="filter-input" id="filterInput" placeholder="buscar... (/)" autocomplete="off" aria-label="Filtrar ferramentas" />
+        <button type="button" class="inline-clear hidden" id="clearFilterBtn" aria-label="Limpar busca">CLR</button>
+      </label>
+    </section>
+
+    <section class="directory" id="directoryList" tabindex="0" role="listbox" aria-label="Lista de ferramentas"></section>
+
+    <section class="inspector" aria-label="Detalhes do item selecionado">
+      <div class="inspector-fields">
+        <span class="insp-label">Device</span>
+        <span class="insp-val" id="inspDevice">—</span>
+        <span class="insp-label">Subject</span>
+        <span class="insp-val" id="inspSubject">—</span>
+        <span class="insp-label">Title</span>
+        <div class="insp-title-box">
+          <span class="insp-title-text" id="inspTitle">—</span>
+          <button type="button" class="grid-toggle" id="inspFavToggle" title="Alternar favorito [F]">FAV OFF</button>
+        </div>
+        <span class="insp-label">Kind</span>
+        <span class="insp-val" id="inspKind">—</span>
+        <span class="insp-label">Action</span>
+        <div class="insp-actions">
+          <button type="button" class="cmd-btn primary" id="btnOpen">[ENTER] ABRIR</button>
+          <button type="button" class="cmd-btn" id="btnEdit">[E] EDITAR</button>
+          <button type="button" class="cmd-btn" id="btnCopy">[C] COPIAR URL</button>
+          <button type="button" class="cmd-btn" id="btnDelete">[DEL] EXCLUIR</button>
+        </div>
+      </div>
+
+      <aside class="inspector-stats" aria-label="Resumo do diretório">
+        <div>
+          <div class="stat-line"><span>ENTRIES</span><strong id="statTotal">0</strong></div>
+          <div class="stat-line"><span>VISIBLE</span><strong id="statVisible">0</strong></div>
+          <div class="stat-line"><span>INDEX</span><strong id="statIndex">00/00</strong></div>
+        </div>
+        <div>
+          <div class="stat-line"><span>FAVORITES</span><strong id="statFavPct">0%</strong></div>
+          <div class="ascii-bar" id="statAsciiBar">[░░░░░░░░░░░░]</div>
+        </div>
+      </aside>
+    </section>
+
+    <nav class="fkey-bar" aria-label="Comandos rápidos">
+      <div class="fkey-group">
+        <button type="button" class="fkey-btn" id="fkNew">[N] NOVO</button>
+        <button type="button" class="fkey-btn" id="fkNotes">[F2] NOTAS</button>
+        <button type="button" class="fkey-btn" id="fkAlarms">[F3] ALARME</button>
+        <button type="button" class="fkey-btn" id="fkStandby">[F4] DESCANSO</button>
+        <button type="button" class="fkey-btn" id="fkExport">[F5] EXPORTAR</button>
+        <button type="button" class="fkey-btn" id="fkImport">IMPORTAR</button>
+        <input type="file" id="importFileInput" accept="application/json" class="hidden" />
+      </div>
+      <div class="fkey-group">
+        <button type="button" class="fkey-btn" id="fkAudio">[F8] TRILHA</button>
+        <button type="button" class="fkey-btn" id="fkSound">[F7] SOM ON</button>
+        <button type="button" class="fkey-btn" id="fkThemes">[F6] TEMAS: AMBAR</button>
+        <button type="button" class="fkey-btn" id="fkHelp">[?] AJUDA</button>
+      </div>
+    </nav>
+
+    <footer class="status-footer" id="statusFooter" role="status" aria-live="polite">
+      <div id="statusPrimary">Selecione um link e confirme com ENTER</div>
+      <div class="status-line-sub">Ou pressione ? para ajuda (CODE-?) · [↑↓] Navegar · [/] Filtrar · [F6] Temas</div>
+    </footer>
+  </main>
+
+  <!-- DEDICATED THEMES PAGE ([F6] TEMAS) -->
+  <section class="grid-screen hidden" id="themesView" aria-label="Gerenciador e customizador de temas">
+    <header class="top-bar">
+      <div class="top-left">
+        <span class="grid-date">TEMAS</span>
+        <span class="top-sep">|</span>
+        <span id="themesBrand">AMBERDECK</span>
+      </div>
+      <div class="top-right">
+        <button type="button" class="fkey-btn active" id="loadThemeBtn">CARREGAR TEMA</button>
+        <input type="file" id="loadThemeInput" accept=".json,application/json" class="hidden" />
+        <button type="button" class="fkey-btn" id="themesExitBtn">[ESC] VOLTAR</button>
+      </div>
+    </header>
+
+    <div class="themes-layout">
+      <aside class="themes-bay" aria-label="Cartuchos carregados">
+        <div class="themes-section-head">
+          <span id="slotsCountLabel">SLOTS (2)</span>
+          <button type="button" class="inline-clear" id="restoreThemesBtn" title="Restaurar AMBAR e PAPEL">RESTAURAR</button>
+        </div>
+        <div class="cartridge-list" id="cartridgeList"></div>
+      </aside>
+
+      <section class="themes-editor" aria-label="Customização do tema selecionado">
+        <div class="themes-section-head">
+          <span id="editorTitleLabel">EDITOR: AMBAR</span>
+          <span id="editorModeLabel" style="color:var(--fg-dim);font-size:11px">EDIÇÃO AO VIVO</span>
+        </div>
+        <div class="editor-body">
+          <div class="field-row">
+            <label for="themeNameInput">Nome</label>
+            <input type="text" class="field-input" id="themeNameInput" maxlength="24" />
+          </div>
+
+          <div class="color-pickers-grid">
+            <div class="color-picker-card">
+              <label for="colorBg">01 · FUNDO (BG)</label>
+              <div class="color-input-row">
+                <input type="color" class="color-swatch-input" id="colorBg" />
+                <input type="text" class="field-input" id="colorBgHex" maxlength="7" />
+              </div>
+            </div>
+            <div class="color-picker-card">
+              <label for="colorFg">02 · TEXTO / LINHA (FG)</label>
+              <div class="color-input-row">
+                <input type="color" class="color-swatch-input" id="colorFg" />
+                <input type="text" class="field-input" id="colorFgHex" maxlength="7" />
+              </div>
+            </div>
+            <div class="color-picker-card">
+              <label for="colorAccent">03 · DESTAQUE (ACCENT)</label>
+              <div class="color-input-row">
+                <input type="color" class="color-swatch-input" id="colorAccent" />
+                <input type="text" class="field-input" id="colorAccentHex" maxlength="7" />
+              </div>
+            </div>
+          </div>
+
+          <div class="effects-row">
+            <button type="button" class="grid-toggle" id="effScanlines">SCANLINES ON</button>
+            <button type="button" class="grid-toggle" id="effPaper">PAPEL OFF</button>
+            <button type="button" class="grid-toggle" id="effGlow">GLOW ON</button>
+            <button type="button" class="grid-toggle" id="effLcd">LCD OFF</button>
+          </div>
+
+          <div class="theme-preview" id="themePreview">
+            <div class="preview-top" id="previewTop">
+              <span id="previewTopTitle">22-Dec-26 | AMBAR</span>
+              <span>10:42 am</span>
+            </div>
+            <div class="preview-row">01 · ServiceNow — Suporte</div>
+            <div class="preview-row active" id="previewActiveRow">02 ★ Antigravity — IA</div>
+            <div class="preview-row">03 · GitHub — Projetos</div>
+            <div class="preview-foot" id="previewFoot">Preview do cartucho externo · ambar.theme.json</div>
+          </div>
+
+          <div class="editor-actions">
+            <button type="button" class="cmd-btn primary" id="exportThemeBtn">EXPORTAR .THEME.JSON</button>
+            <button type="button" class="cmd-btn" id="ejectSelectedThemeBtn">EJETAR TEMA</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="status-footer">
+      <div id="themesStatusPrimary">Gerenciador de cartuchos externos · Tema ativo: AMBAR</div>
+      <div class="status-line-sub">Carregue arquivos .theme.json externos ou ejete os cartuchos atuais · ESC para voltar</div>
+    </footer>
+  </section>
+
+  <!-- STANDBY SCREEN -->
+  <section class="standby-screen hidden" id="standbyView" aria-label="Tela de descanso">
+    <header class="top-bar">
+      <div class="top-left">
+        <span class="grid-date" id="standbyDateTop">--</span>
+        <span class="top-sep">|</span>
+        <span id="standbyBrand">AMBERDECK</span>
+      </div>
+      <div class="top-right">
+        <button type="button" class="fkey-btn" id="standbyVizBtn" title="Alternar visualização [V]">[V] WAVE</button>
+        <button type="button" class="fkey-btn" id="standbyAudioBtn">[F8] TRILHA</button>
+        <button type="button" class="fkey-btn" id="standbyAlarmBtn">[F3] ALARME</button>
+        <button type="button" class="fkey-btn" id="standbyThemesBtn">[F6] AMBAR</button>
+        <button type="button" class="fkey-btn" id="standbyExitBtn">[ESC] VOLTAR</button>
+      </div>
+    </header>
+    <div class="standby-center">
+      <div class="standby-greeting" id="standbyGreeting">BOM DIA</div>
+      <div class="standby-clock" id="standbyClock">--:--</div>
+      <div class="standby-date" id="standbyDateFull">--</div>
+      <div class="standby-viz" id="standbyVizBox" title="Clique para alternar: WAVE / BARS / ASCII / RADAR">
+        <canvas id="standbyVizCanvas" width="460" height="84" class="standby-viz-canvas"></canvas>
+        <div id="standbyVizAscii" class="standby-viz-ascii hidden">▂▃▄▅▆▅▄▃▂▃▄▅▆▅▄▃▂▃▄▅▆▅▄▃▂▃▄▅▆▅▄▃</div>
+        <div id="standbyVizLabel" class="standby-viz-label">VIS: WAVE · MODO IDLE</div>
+      </div>
+      <div class="standby-weather">
+        <span class="standby-temp" id="weatherTemp">29°C</span>
+        <div style="text-align:left">
+          <div id="weatherDesc">Parcialmente nublado · Fortaleza, CE</div>
+          <div style="color:var(--fg-muted);font-size:11px" id="weatherMeta">UMID 71% · VENTO 18 km/h</div>
+        </div>
+      </div>
+    </div>
+    <footer class="status-footer">
+      <div id="standbyStats">MODO DESCANSO ATIVO</div>
+      <div class="status-line-sub">Pressione ESC ou clique em VOLTAR para retornar ao diretório</div>
+    </footer>
+  </section>
+
+  <!-- LINK MODAL -->
+  <div class="modal-backdrop hidden" id="linkModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="linkModalTitle">NOVO REGISTRO</span>
+        <button type="button" class="modal-close" data-close="linkModal">X</button>
+      </div>
+      <form id="linkForm">
+        <div class="modal-body">
+          <div class="field-row"><label for="fTitle">Title</label><input type="text" class="field-input" id="fTitle" required maxlength="60" placeholder="Ex: ServiceNow" /></div>
+          <div class="field-row"><label for="fUrl">URL</label><input type="url" class="field-input" id="fUrl" required placeholder="https://..." /></div>
+          <div class="field-row"><label for="fCategory">Subject</label><input type="text" class="field-input" id="fCategory" list="categoryDatalist" required maxlength="40" /><datalist id="categoryDatalist"></datalist></div>
+          <div class="field-row"><label for="fTag">Kind / Tag</label><input type="text" class="field-input" id="fTag" maxlength="24" placeholder="Ex: git, deploy, chamados" /></div>
+          <div class="field-row"><span>Favorito</span><button type="button" class="grid-toggle" id="fFavToggle" style="width:max-content">OFF</button></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="cmd-btn" data-close="linkModal">CANCELAR</button>
+          <button type="submit" class="cmd-btn primary">SALVAR</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- NOTES MODAL -->
+  <div class="modal-backdrop hidden" id="notesModal" role="dialog" aria-modal="true">
+    <div class="modal-box wide">
+      <div class="modal-head"><span>BUFFER DE NOTAS — LOCALSTORAGE</span><button type="button" class="modal-close" data-close="notesModal">X</button></div>
+      <div class="modal-body"><textarea class="notes-textarea" id="notesTextarea" spellcheck="false" placeholder="# Notas do dia..."></textarea></div>
+      <div class="modal-foot">
+        <button type="button" class="cmd-btn" id="notesClearBtn">LIMPAR</button>
+        <button type="button" class="cmd-btn" id="notesCopyBtn">COPIAR</button>
+        <button type="button" class="cmd-btn primary" data-close="notesModal">FECHAR [ESC]</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALARMS MODAL -->
+  <div class="modal-backdrop hidden" id="alarmsModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head"><span>DESPERTADOR / ALERTAS</span><button type="button" class="modal-close" data-close="alarmsModal">X</button></div>
+      <div class="modal-body">
+        <form id="alarmForm" style="display:grid;grid-template-columns:105px minmax(0,1fr) auto;gap:8px;align-items:center">
+          <input type="time" class="field-input" id="alarmTimeInput" required value="12:00" />
+          <input type="text" class="field-input" id="alarmLabelInput" maxlength="40" placeholder="Rótulo (ex: Daily)" />
+          <button type="submit" class="cmd-btn primary">ADD</button>
+        </form>
+        <div id="alarmsList" style="border-top:1px solid var(--line-soft);padding-top:8px"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="cmd-btn" id="testChimeBtn">TESTAR SOM</button>
+        <button type="button" class="cmd-btn primary" data-close="alarmsModal">FECHAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RINGING ALARM MODAL -->
+  <div class="modal-backdrop hidden" id="ringModal" role="alertdialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head"><span>ALERTA SONORO</span></div>
+      <div class="modal-body alarm-ring-display">
+        <div class="alarm-ring-clock" id="ringTime">00:00</div>
+        <div id="ringLabel" style="font-size:15px;color:var(--fg)">Alarme</div>
+      </div>
+      <div class="modal-foot" style="justify-content:center">
+        <button type="button" class="cmd-btn" id="snoozeBtn">SONECA +5M</button>
+        <button type="button" class="cmd-btn primary" id="dismissRingBtn">DESLIGAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUDIO DECK MODAL ([F8] TRILHA) -->
+  <audio id="localAudioPlayer" loop class="hidden"></audio>
+  <audio id="radioAudioPlayer" preload="none" class="hidden"></audio>
+  <div class="modal-backdrop hidden" id="audioModal" role="dialog" aria-modal="true" aria-label="Soundtrack Deck">
+    <div class="modal-box wide">
+      <div class="modal-head"><span>[F8] SOUNDTRACK DECK — AUDIO BAY</span><button type="button" class="modal-close" data-close="audioModal">X</button></div>
+      <div class="audio-tabs" role="tablist">
+        <button type="button" class="audio-tab active" data-audio-tab="ambient">01 · AMBIENTE</button>
+        <button type="button" class="audio-tab" data-audio-tab="file">02 · ARQUIVO</button>
+        <button type="button" class="audio-tab" data-audio-tab="radio">03 · WEBRADIO</button>
+      </div>
+      <div class="modal-body">
+        <div class="audio-panel" id="audioPanelAmbient">
+          <div class="audio-profile-box">
+            <div class="audio-profile-title" id="ambientProfileTitle">AMBAR — Analog Synth</div>
+            <div class="audio-profile-desc" id="ambientProfileDesc">Pad quente de fósforo + arpejo sci-fi anos 80</div>
+            <div class="audio-status-line">STATUS: <strong id="ambientStatusText">PARADO</strong></div>
+          </div>
+          <div class="audio-btn-row">
+            <button type="button" class="cmd-btn primary" id="toggleAmbientBtn">PLAY AMBIENTE</button>
+          </div>
+        </div>
+
+        <div class="audio-panel hidden" id="audioPanelFile">
+          <div class="audio-profile-box">
+            <div class="audio-profile-title" id="audioFileTitle">NENHUM CARTUCHO DE ÁUDIO</div>
+            <div class="audio-profile-desc">Suporta .mp3, .wav, .ogg, .m4a e .flac localmente (100% offline).</div>
+            <div class="audio-status-line">STATUS: <strong id="audioFileStatusText">VAZIO</strong></div>
+          </div>
+          <div class="audio-btn-row">
+            <button type="button" class="cmd-btn primary" id="loadAudioFileBtn">CARREGAR MÚSICA</button>
+            <input type="file" id="audioFileInput" accept="audio/*" class="hidden" />
+            <button type="button" class="cmd-btn hidden" id="toggleAudioFileBtn">PAUSE</button>
+            <button type="button" class="grid-toggle on hidden" id="toggleAudioLoopBtn">LOOP ON</button>
+            <button type="button" class="cmd-btn hidden" id="ejectAudioFileBtn">EJETAR</button>
+          </div>
+        </div>
+
+        <div class="audio-panel hidden" id="audioPanelRadio">
+          <form class="audio-radio-form" id="radioForm">
+            <input type="url" class="field-input" id="radioUrlInput" placeholder="https://servidor/stream.mp3 (MP3 / AAC / OGG)" />
+            <button type="submit" class="cmd-btn primary">CONECTAR</button>
+          </form>
+          <div class="audio-btn-row">
+            <button type="button" class="cmd-btn" id="loadM3uBtn">CARREGAR .M3U</button>
+            <input type="file" id="m3uFileInput" accept=".m3u,.m3u8,audio/x-mpegurl,audio/mpegurl,text/plain" class="hidden" />
+            <button type="button" class="cmd-btn hidden" id="clearM3uBtn">LIMPAR LISTA</button>
+          </div>
+          <div class="audio-profile-box">
+            <div class="audio-profile-title" id="radioTitle">NENHUM STREAM CONECTADO</div>
+            <div class="audio-profile-desc" id="radioDesc">Cole uma URL direta de webrádio ou carregue um arquivo de playlist .M3U / .M3U8.</div>
+            <div class="audio-status-line">STATUS: <strong id="radioStatusText">DESCONECTADO</strong></div>
+          </div>
+          <div class="audio-btn-row hidden" id="radioActionRow">
+            <button type="button" class="cmd-btn primary" id="toggleRadioBtn">PAUSE</button>
+            <button type="button" class="cmd-btn" id="radioClearBtn">LIMPAR</button>
+          </div>
+          <div class="radio-station-list hidden" id="radioStationList" role="listbox" aria-label="Estações da playlist M3U"></div>
+        </div>
+
+        <div class="audio-volume-row" id="audioVolumeRow">
+          <label for="audioVolRange">VOL</label>
+          <input type="range" id="audioVolRange" min="0" max="100" value="45" />
+          <span class="audio-vol-text" id="audioVolText">[█████░░░░░░░] 045%</span>
+        </div>
+      </div>
+      <div class="modal-foot"><button type="button" class="cmd-btn primary" data-close="audioModal">FECHAR [ESC]</button></div>
+    </div>
+  </div>
+
+  <!-- HELP MODAL -->
+  <div class="modal-backdrop hidden" id="helpModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head"><span>CODE-? — ATALHOS DO TERMINAL</span><button type="button" class="modal-close" data-close="helpModal">X</button></div>
+      <div class="modal-body">
+        <div class="help-grid">
+          <span class="help-key">↑ / ↓</span><span>Navegar pelos links da lista</span>
+          <span class="help-key">HOME / END</span><span>Ir para o primeiro / último item</span>
+          <span class="help-key">ENTER</span><span>Abrir o link selecionado em nova aba</span>
+          <span class="help-key">/</span><span>Focar o campo FILTER&gt;</span>
+          <span class="help-key">F</span><span>Alternar favorito (ON/OFF)</span>
+          <span class="help-key">N</span><span>Adicionar novo link</span>
+          <span class="help-key">E</span><span>Editar o link selecionado</span>
+          <span class="help-key">C</span><span>Copiar URL do link selecionado</span>
+          <span class="help-key">DEL</span><span>Remover o link selecionado</span>
+          <span class="help-key">F2</span><span>Abrir buffer de notas rápidas</span>
+          <span class="help-key">F3</span><span>Abrir despertador / alarmes</span>
+          <span class="help-key">F4</span><span>Alternar tela de descanso (Standby)</span>
+          <span class="help-key">F5</span><span>Exportar backup JSON</span>
+          <span class="help-key">F6</span><span>Abrir página de temas (carregar / ejetar / editar)</span>
+          <span class="help-key">F7</span><span>Ligar / desligar som sutil eletrônico (SFX)</span>
+          <span class="help-key">F8</span><span>Abrir Soundtrack Deck (ambiente / arquivo / webradio)</span>
+          <span class="help-key">ESC</span><span>Fechar janela modal ou voltar</span>
+        </div>
+        <div style="border-top:1px solid var(--line-soft);padding-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--fg-muted)">
+          <span>Cartuchos externos em themes/*.theme.json</span>
+          <button type="button" class="cmd-btn" id="restoreDefaultsBtn">RESTAURAR LINKS</button>
+        </div>
+      </div>
+      <div class="modal-foot"><button type="button" class="cmd-btn primary" data-close="helpModal">ENTENDI</button></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEYS = {
+        links: 'workhub_links_v2',
+        categories: 'workhub_categories_v1',
+        brand: 'workhub_brand_v1',
+        notes: 'workhub_notes_v2',
+        alarms: 'workhub_alarms_v1',
+        themes: 'amberdeck_themes_v5',
+        activeThemeId: 'amberdeck_active_theme_v1',
+        clockFormat: 'workhub_grid_clock_12h_v1',
+        soundEnabled: 'workhub_grid_sfx_v1',
+      };
+
+      const DEFAULT_THEMES = [
+        {
+          id: 'ambar',
+          name: 'AMBAR',
+          version: 1,
+          author: 'AmberDeck',
+          colors: {
+            bg: '#090703',
+            fg: '#f6b93b',
+            accent: '#f6b93b',
+            outerBg: '#050402',
+            panelBg: '#0d0a04',
+            fgBright: '#ffd166',
+            fgMuted: '#c28e26',
+            fgDim: '#7a5815',
+            invFg: '#090703',
+          },
+          effects: { scanlines: true, paperGrain: false, glow: true },
+        },
+        {
+          id: 'papel',
+          name: 'PAPEL',
+          version: 1,
+          author: 'arosh_papercraft',
+          colors: {
+            bg: '#eef0e8',
+            fg: '#1c1f1a',
+            accent: '#1c1f1a',
+            outerBg: '#e2e5da',
+            panelBg: '#e5e8de',
+            fgBright: '#111310',
+            fgMuted: '#595f55',
+            fgDim: '#82887d',
+            invFg: '#eef0e8',
+          },
+          effects: { scanlines: true, paperGrain: true, glow: true },
+        },
+        {
+          id: 'cryo',
+          name: 'CRYO',
+          version: 1,
+          author: 'AmberDeck',
+          colors: {
+            bg: '#deeff4',
+            fg: '#0b0c0e',
+            accent: '#0b0c0e',
+            outerBg: '#cde1e8',
+            panelBg: '#d4e7ed',
+            fgBright: '#000000',
+            fgMuted: '#3d4a4f',
+            fgDim: '#76878e',
+            invFg: '#deeff4',
+          },
+          effects: { scanlines: true, paperGrain: false, glow: true },
+        },
+        {
+          id: 'oliva',
+          name: 'OLIVA',
+          version: 1,
+          author: 'AmberDeck',
+          colors: {
+            bg: '#9bb75c',
+            fg: '#11150a',
+            accent: '#11150a',
+            outerBg: '#829d47',
+            panelBg: '#90ab52',
+            fgBright: '#000000',
+            fgMuted: '#2c361a',
+            fgDim: '#516030',
+            invFg: '#a7c368',
+          },
+          effects: { scanlines: true, paperGrain: true, glow: true, lcdMatrix: true },
+        },
+        {
+          id: 'sinal',
+          name: 'SINAL',
+          version: 1,
+          author: 'AmberDeck',
+          colors: {
+            bg: '#050505',
+            fg: '#efefef',
+            accent: '#00e676',
+            outerBg: '#000000',
+            panelBg: '#0c0d0c',
+            fgBright: '#ffffff',
+            fgMuted: '#9ea6a0',
+            fgDim: '#59615c',
+            invFg: '#050505',
+          },
+          effects: { scanlines: true, paperGrain: false, glow: true },
+        },
+      ];
+
+      const SYSTEM_FALLBACK_THEME = {
+        id: '__sys_base__',
+        name: 'BASE',
+        version: 1,
+        author: 'System',
+        colors: {
+          bg: '#101010',
+          fg: '#d4d4d4',
+          accent: '#d4d4d4',
+          outerBg: '#080808',
+          panelBg: '#161616',
+          fgBright: '#f5f5f5',
+          fgMuted: '#8a8a8a',
+          fgDim: '#525252',
+          invFg: '#101010',
+        },
+        effects: { scanlines: false, paperGrain: false, glow: true },
+      };
+
+      const DEFAULT_BRAND = 'AmberDeck';
+      const DEFAULT_CATEGORIES = ['Suporte/TRE-CE', 'E-mail e agenda', 'Projetos', 'Design', 'Estudos', 'Ferramentas IA'];
+      const DEFAULT_LINKS = [
+        { id: 's1', title: 'ServiceNow', url: 'https://g4fprod.service-now.com/welcome.do', category: 'Suporte/TRE-CE', tag: 'chamados', favorite: true },
+        { id: 's2', title: 'Relação dos Servidores', url: 'https://espaco-do-servidor.tre-ce.jus.br/aplicativos-e-sistemas/relacao-de-servidores', category: 'Suporte/TRE-CE', tag: 'tre-ce', favorite: false },
+        { id: 's3', title: 'ARE TRE-CE', url: 'https://are.tre-ce.jus.br/my.policy', category: 'Suporte/TRE-CE', tag: 'acesso', favorite: true },
+        { id: 's4', title: 'Senior X (G4F)', url: 'https://platform.senior.com.br/login/?redirectTo=https%3A%2F%2Fplatform.senior.com.br%2Fsenior-x%2F%23%2F&tenant=g4f.com.br', category: 'Suporte/TRE-CE', tag: 'rh/g4f', favorite: false },
+        { id: 's5', title: 'ServiceNow ESC G4F', url: 'https://g4fcorp.service-now.com/esc', category: 'Suporte/TRE-CE', tag: 'portal', favorite: false },
+        { id: 'e1', title: 'Gmail', url: 'https://mail.google.com/', category: 'E-mail e agenda', tag: 'mail', favorite: true },
+        { id: 'e2', title: 'Google Calendar', url: 'https://calendar.google.com/', category: 'E-mail e agenda', tag: 'agenda', favorite: true },
+        { id: 'e3', title: 'Outlook', url: 'https://outlook.live.com/mail/', category: 'E-mail e agenda', tag: 'mail', favorite: false },
+        { id: 'p1', title: 'GitHub', url: 'https://github.com/nesk4w', category: 'Projetos', tag: 'git', favorite: true },
+        { id: 'p2', title: 'Vercel', url: 'https://vercel.com/dashboard', category: 'Projetos', tag: 'deploy', favorite: true },
+        { id: 'd1', title: 'Figma', url: 'https://www.figma.com/', category: 'Design', tag: 'ui', favorite: true },
+        { id: 'd2', title: 'Canva', url: 'https://www.canva.com/', category: 'Design', tag: 'arte', favorite: false },
+        { id: 'a1', title: 'Antigravity', url: 'https://antigravity.google.com/remote', category: 'Ferramentas IA', tag: 'agent', favorite: true },
+        { id: 'a2', title: 'Gemini', url: 'https://gemini.google.com/', category: 'Ferramentas IA', tag: 'ai', favorite: true },
+        { id: 'a3', title: 'ChatGPT', url: 'https://chatgpt.com/', category: 'Ferramentas IA', tag: 'ai', favorite: false },
+        { id: 'a4', title: 'Copilot', url: 'https://copilot.microsoft.com/', category: 'Ferramentas IA', tag: 'ai', favorite: false },
+        { id: 'a5', title: 'Google AI Studio', url: 'https://aistudio.google.com/', category: 'Ferramentas IA', tag: 'studio', favorite: false },
+        { id: 'a6', title: 'Suno', url: 'https://suno.com/', category: 'Ferramentas IA', tag: 'audio', favorite: false },
+      ];
+      const DEFAULT_NOTES = '# Notas do dia\n- Checar chamados pendentes no ServiceNow\n- Conferir agenda no Google Calendar e e-mails\n- Adicionar primeiros links na seção Estudos\n';
+      const CATEGORY_SHORT = { 'Suporte/TRE-CE': 'Suporte', 'E-mail e agenda': 'E-mail', Projetos: 'Projetos', Design: 'Design', Estudos: 'Estudos', 'Ferramentas IA': 'IA' };
+      const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+      const el = (id) => document.getElementById(id);
+      const readJSON = (k, fb) => { try { const r = localStorage.getItem(k); return r === null ? fb : (JSON.parse(r) ?? fb); } catch { return fb; } };
+      const writeJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+      const readStr = (k, fb) => { try { const r = localStorage.getItem(k); return r !== null ? r : fb; } catch { return fb; } };
+      const writeStr = (k, v) => { try { localStorage.setItem(k, String(v)); } catch {} };
+      const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      const isHex = (c) => /^#[0-9a-fA-F]{6}$/.test(c);
+
+      function hexToRgb(hex) {
+        const n = parseInt(hex.replace('#', ''), 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+      function rgbToHex(r, g, b) {
+        const cl = (v) => Math.max(0, Math.min(255, Math.round(v)));
+        return '#' + [cl(r), cl(g), cl(b)].map((v) => v.toString(16).padStart(2, '0')).join('');
+      }
+      function mixHex(a, b, t) {
+        const [ar, ag, ab] = hexToRgb(a);
+        const [br, bg, bb] = hexToRgb(b);
+        return rgbToHex(ar + (br - ar) * t, ag + (bg - ag) * t, ab + (bb - ab) * t);
+      }
+      function lum(hex) {
+        const [r, g, b] = hexToRgb(hex).map((v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      }
+
+      function applyTheme(theme) {
+        const bg = isHex(theme.colors.bg) ? theme.colors.bg : '#090703';
+        const fg = isHex(theme.colors.fg) ? theme.colors.fg : '#f6b93b';
+        const accent = isHex(theme.colors.accent) ? theme.colors.accent : fg;
+        const light = lum(bg) > 0.45;
+        const outerBg = isHex(theme.colors.outerBg || '') ? theme.colors.outerBg : mixHex(bg, '#000000', light ? 0.08 : 0.45);
+        const panelBg = isHex(theme.colors.panelBg || '') ? theme.colors.panelBg : mixHex(bg, fg, 0.06);
+        const fgBright = isHex(theme.colors.fgBright || '') ? theme.colors.fgBright : mixHex(fg, light ? '#000000' : '#ffffff', 0.28);
+        const fgMuted = isHex(theme.colors.fgMuted || '') ? theme.colors.fgMuted : mixHex(fg, bg, 0.28);
+        const fgDim = isHex(theme.colors.fgDim || '') ? theme.colors.fgDim : mixHex(fg, bg, 0.56);
+        const invFg = isHex(theme.colors.invFg || '') ? theme.colors.invFg : (lum(accent) > 0.42 ? '#0b0b09' : '#f4f4ee');
+        const [fr, fgr, fb] = hexToRgb(fg);
+        const [ar, ag, ab] = hexToRgb(accent);
+        const root = document.documentElement;
+        root.style.setProperty('--outer-bg', outerBg);
+        root.style.setProperty('--bg', bg);
+        root.style.setProperty('--bg-panel', panelBg);
+        root.style.setProperty('--fg', fg);
+        root.style.setProperty('--fg-bright', fgBright);
+        root.style.setProperty('--fg-muted', fgMuted);
+        root.style.setProperty('--fg-dim', fgDim);
+        root.style.setProperty('--line', fg);
+        root.style.setProperty('--line-soft', `rgba(${fr},${fgr},${fb},${light ? 0.32 : 0.28})`);
+        root.style.setProperty('--inv-bg', accent);
+        root.style.setProperty('--inv-fg', invFg);
+        root.style.setProperty('--glow', theme.effects.glow
+          ? (light
+            ? `0 0 5px rgba(${fr},${fgr},${fb},0.28), 0 0 12px rgba(${fr},${fgr},${fb},0.14)`
+            : `0 0 10px rgba(${fr},${fgr},${fb},0.58), 0 0 22px rgba(${fr},${fgr},${fb},0.3)`)
+          : 'none');
+        root.style.setProperty('--glow-strong', theme.effects.glow
+          ? (light
+            ? `0 0 10px rgba(${ar},${ag},${ab},0.32), 0 0 22px rgba(${ar},${ag},${ab},0.18)`
+            : `0 0 18px rgba(${ar},${ag},${ab},0.72), 0 0 38px rgba(${ar},${ag},${ab},0.38)`)
+          : 'none');
+        root.style.setProperty('--scan-opacity', theme.effects.scanlines ? (light ? '0.22' : '0.34') : '0');
+        root.style.setProperty('--paper-opacity', theme.effects.paperGrain ? '0.42' : '0');
+        root.classList.toggle('paper', Boolean(theme.effects.paperGrain));
+        root.classList.toggle('no-glow', !theme.effects.glow);
+        root.classList.toggle('lcd-matrix', Boolean(theme.effects.lcdMatrix));
+      }
+
+      function parseThemeFile(raw) {
+        const p = JSON.parse(raw);
+        if (!p || typeof p !== 'object') throw new Error('Arquivo inválido');
+        const name = typeof p.name === 'string' && p.name.trim() ? p.name.trim().toUpperCase() : '';
+        const c = p.colors;
+        if (!name || !c || !isHex(c.bg) || !isHex(c.fg) || !isHex(c.accent)) throw new Error('Tema exige name e colors (bg, fg, accent) em #RRGGBB');
+        const id = (typeof p.id === 'string' && p.id.trim() ? p.id.trim() : name).toLowerCase().replace(/[^a-z0-9-_]/g, '-') || `theme-${Date.now()}`;
+        return {
+          id,
+          name,
+          version: typeof p.version === 'number' ? p.version : 1,
+          author: typeof p.author === 'string' ? p.author : 'Custom',
+          colors: { bg: c.bg.toLowerCase(), fg: c.fg.toLowerCase(), accent: c.accent.toLowerCase() },
+          effects: {
+            scanlines: Boolean(p.effects?.scanlines),
+            paperGrain: Boolean(p.effects?.paperGrain),
+            glow: Boolean(p.effects?.glow),
+            lcdMatrix: Boolean(p.effects?.lcdMatrix),
+          },
+        };
+      }
+
+      const initialThemesRaw = readJSON(STORAGE_KEYS.themes, null);
+      const initialThemes = Array.isArray(initialThemesRaw) ? initialThemesRaw : DEFAULT_THEMES.map((t) => ({ ...t, colors: { ...t.colors }, effects: { ...t.effects } }));
+      const savedActive = readStr(STORAGE_KEYS.activeThemeId, '__unset__');
+      const initialActiveId = savedActive === '' ? null : (initialThemes.some((t) => t.id === savedActive) ? savedActive : (initialThemes[0]?.id ?? null));
+
+      const state = {
+        brand: readStr(STORAGE_KEYS.brand, DEFAULT_BRAND).trim() || DEFAULT_BRAND,
+        baseCategories: Array.isArray(readJSON(STORAGE_KEYS.categories, null)) ? readJSON(STORAGE_KEYS.categories, DEFAULT_CATEGORIES) : [...DEFAULT_CATEGORIES],
+        links: Array.isArray(readJSON(STORAGE_KEYS.links, null)) ? readJSON(STORAGE_KEYS.links, DEFAULT_LINKS) : [...DEFAULT_LINKS],
+        notes: readStr(STORAGE_KEYS.notes, DEFAULT_NOTES),
+        alarms: Array.isArray(readJSON(STORAGE_KEYS.alarms, null)) ? readJSON(STORAGE_KEYS.alarms, []) : [],
+        themes: initialThemes,
+        activeThemeId: initialActiveId,
+        inspectThemeId: initialActiveId ?? initialThemes[0]?.id ?? null,
+        use12h: readStr(STORAGE_KEYS.clockFormat, 'true') !== 'false',
+        soundEnabled: readStr(STORAGE_KEYS.soundEnabled, 'true') !== 'false',
+        selectedCategory: 'Todas',
+        query: '',
+        selectedId: null,
+        editingLinkId: null,
+        formFav: false,
+        viewMode: 'dashboard',
+        ringingAlarm: null,
+        lastFiredKey: '',
+        toastTimer: null,
+        chimeTimer: null,
+      };
+
+      const getActiveTheme = () => (state.activeThemeId && state.themes.find((t) => t.id === state.activeThemeId)) || SYSTEM_FALLBACK_THEME;
+      const getInspectTheme = () => state.themes.find((t) => t.id === state.inspectThemeId) || getActiveTheme();
+
+      let sfxCtx = null;
+      function playUiTick(kind = 'tick') {
+        if (!state.soundEnabled) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!sfxCtx) sfxCtx = new AudioCtx();
+          if (sfxCtx.state === 'suspended') sfxCtx.resume().catch(() => {});
+          const now = sfxCtx.currentTime;
+          const osc = sfxCtx.createOscillator();
+          const gain = sfxCtx.createGain();
+          const isPage = kind === 'page';
+          const isConfirm = kind === 'confirm';
+          osc.type = isPage ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(isConfirm ? 1120 : isPage ? 680 : 940, now);
+          osc.frequency.exponentialRampToValueAtTime(isConfirm ? 1320 : isPage ? 520 : 760, now + (isConfirm ? 0.036 : isPage ? 0.03 : 0.02));
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(isConfirm ? 0.028 : isPage ? 0.026 : 0.02, now + 0.003);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + (isConfirm ? 0.036 : isPage ? 0.03 : 0.02));
+          osc.connect(gain); gain.connect(sfxCtx.destination);
+          osc.start(now); osc.stop(now + 0.045);
+        } catch {}
+      }
+
+      function playChime() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          [880, 1174.66, 880].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'square'; osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.18);
+            gain.gain.exponentialRampToValueAtTime(0.06, ctx.currentTime + i * 0.18 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.18 + 0.15);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + i * 0.18); osc.stop(ctx.currentTime + i * 0.18 + 0.16);
+          });
+          setTimeout(() => ctx.close().catch(() => {}), 900);
+        } catch {}
+      }
+
+      function toast(msg) {
+        el('statusPrimary').textContent = msg;
+        el('themesStatusPrimary').textContent = msg;
+        if (state.toastTimer) clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => {
+          el('statusPrimary').textContent = getFilteredLinks().length ? 'Selecione um link e confirme com ENTER' : 'Nenhum registro visível — pressione N para adicionar';
+          el('themesStatusPrimary').textContent = `Gerenciador de cartuchos externos · Tema ativo: ${getActiveTheme().name}`;
+        }, 2800);
+      }
+
+      function applySoundMode() {
+        el('fkSound').textContent = state.soundEnabled ? '[F7] SOM ON' : '[F7] SOM OFF';
+        el('fkSound').classList.toggle('active', state.soundEnabled);
+        writeStr(STORAGE_KEYS.soundEnabled, state.soundEnabled);
+      }
+
+      function syncThemeChrome() {
+        const active = getActiveTheme();
+        applyTheme(active);
+        el('fkThemes').textContent = `[F6] TEMAS: ${active.name}`;
+        el('standbyThemesBtn').textContent = `[F6] ${active.name}`;
+        el('themesStatusPrimary').textContent = `Gerenciador de cartuchos externos · Tema ativo: ${active.name}`;
+        writeJSON(STORAGE_KEYS.themes, state.themes);
+        writeStr(STORAGE_KEYS.activeThemeId, state.activeThemeId ?? '');
+      }
+
+      function getAllCategories() {
+        const s = new Set(state.baseCategories);
+        state.links.forEach((l) => s.add(l.category));
+        return Array.from(s);
+      }
+
+      function getFilteredLinks() {
+        const q = state.query.trim().toLowerCase();
+        return state.links.filter((l) => {
+          if (state.selectedCategory === 'Favoritos' && !l.favorite) return false;
+          if (state.selectedCategory !== 'Todas' && state.selectedCategory !== 'Favoritos' && l.category !== state.selectedCategory) return false;
+          if (!q) return true;
+          return l.title.toLowerCase().includes(q) || l.url.toLowerCase().includes(q) || l.category.toLowerCase().includes(q) || (l.tag && l.tag.toLowerCase().includes(q));
+        });
+      }
+
+      function getSelectedLink(filtered = getFilteredLinks()) {
+        if (!filtered.length) return null;
+        const found = filtered.find((l) => l.id === state.selectedId);
+        if (found) return found;
+        state.selectedId = filtered[0].id;
+        return filtered[0];
+      }
+
+      function extractDomain(rawUrl) { try { return new URL(rawUrl).hostname.replace(/^www\./, ''); } catch { return rawUrl; } }
+      function formatGridDate(d) { return `${d.getDate()}-${MONTHS_EN[d.getMonth()]}-${String(d.getFullYear()).slice(-2)}`; }
+      function formatClock(d, use12h) {
+        if (!use12h) return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        let h = d.getHours(); const m = String(d.getMinutes()).padStart(2, '0'); const ap = h >= 12 ? 'pm' : 'am';
+        h = h % 12 || 12; return `${h}:${m} ${ap}`;
+      }
+
+      function renderClock() {
+        const now = new Date();
+        const gd = formatGridDate(now);
+        el('gridDate').textContent = gd;
+        el('standbyDateTop').textContent = gd;
+        el('gridClock').textContent = formatClock(now, state.use12h);
+        el('standbyClock').textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        el('standbyGreeting').textContent = now.getHours() < 12 ? 'BOM DIA' : now.getHours() < 18 ? 'BOA TARDE' : 'BOA NOITE';
+        el('standbyDateFull').textContent = now.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+        const cur = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const activeAlarms = state.alarms.filter((a) => a.enabled).sort((a, b) => a.time.localeCompare(b.time));
+        if (activeAlarms.length) {
+          const next = activeAlarms.find((a) => a.time > cur) || activeAlarms[0];
+          el('nextAlarmBadge').textContent = `ALM ${next.time}`;
+          el('nextAlarmBadge').classList.remove('hidden');
+        } else { el('nextAlarmBadge').classList.add('hidden'); }
+        const key = `${now.toDateString()}_${cur}`;
+        if (state.lastFiredKey !== key) {
+          const hit = state.alarms.find((a) => a.enabled && a.time === cur);
+          if (hit) { state.lastFiredKey = key; triggerAlarm(hit); }
+        }
+      }
+
+      function triggerAlarm(alarm) {
+        state.ringingAlarm = alarm;
+        el('ringTime').textContent = alarm.time;
+        el('ringLabel').textContent = alarm.label || 'Alarme';
+        el('ringModal').classList.remove('hidden');
+        playChime();
+        if (state.chimeTimer) clearInterval(state.chimeTimer);
+        state.chimeTimer = setInterval(playChime, 2400);
+      }
+
+      function stopRinging() {
+        state.ringingAlarm = null;
+        if (state.chimeTimer) { clearInterval(state.chimeTimer); state.chimeTimer = null; }
+        el('ringModal').classList.add('hidden');
+      }
+
+      function renderThemesPage() {
+        el('themesBrand').textContent = state.brand.toUpperCase();
+        el('slotsCountLabel').textContent = `SLOTS (${state.themes.length})`;
+        const list = el('cartridgeList');
+        if (!state.themes.length) {
+          list.innerHTML = `<div class="cartridge-empty"><p>NENHUM TEMA NOS SLOTS</p><p style="font-size:11px;color:var(--fg-dim)">Sistema rodando no modo BASE neutro.</p><button type="button" class="cmd-btn primary" id="emptyLoadThemeBtn">CARREGAR TEMA (.JSON)</button></div>`;
+          el('emptyLoadThemeBtn')?.addEventListener('click', () => el('loadThemeInput').click());
+        } else {
+          const insp = getInspectTheme();
+          list.innerHTML = state.themes.map((t) => {
+            const isAct = t.id === state.activeThemeId;
+            const isInsp = t.id === insp.id;
+            return `<div class="cartridge-item ${isInsp ? 'inspected' : ''}" data-theme-id="${esc(t.id)}">
+              <div class="cartridge-top">
+                <span class="swatch-row"><span style="background:${esc(t.colors.bg)}"></span><span style="background:${esc(t.colors.fg)}"></span><span style="background:${esc(t.colors.accent)}"></span></span>
+                <span class="cartridge-name">${esc(t.name)}</span>
+                ${isAct ? '<span class="cartridge-active-tag">ATIVO</span>' : ''}
+              </div>
+              <div class="cartridge-meta">${esc(t.id)}.theme.json</div>
+              <div class="cartridge-actions">
+                <button type="button" class="cmd-btn ${isAct ? '' : 'primary'}" data-act-theme="${esc(t.id)}" ${isAct ? 'disabled' : ''}>${isAct ? 'EM USO' : 'ATIVAR'}</button>
+                <button type="button" class="cmd-btn" data-eject-theme="${esc(t.id)}">EJETAR TEMA</button>
+              </div>
+            </div>`;
+          }).join('');
+        }
+
+        const sel = getInspectTheme();
+        const isBase = sel.id === SYSTEM_FALLBACK_THEME.id;
+        el('editorTitleLabel').textContent = `EDITOR: ${sel.name}`;
+        el('editorModeLabel').textContent = isBase ? 'MODO BASE (SOMENTE LEITURA)' : 'EDIÇÃO AO VIVO';
+        el('themeNameInput').value = sel.name;
+        el('themeNameInput').disabled = isBase;
+        el('colorBg').value = sel.colors.bg; el('colorBg').disabled = isBase;
+        el('colorBgHex').value = sel.colors.bg; el('colorBgHex').disabled = isBase;
+        el('colorFg').value = sel.colors.fg; el('colorFg').disabled = isBase;
+        el('colorFgHex').value = sel.colors.fg; el('colorFgHex').disabled = isBase;
+        el('colorAccent').value = sel.colors.accent; el('colorAccent').disabled = isBase;
+        el('colorAccentHex').value = sel.colors.accent; el('colorAccentHex').disabled = isBase;
+
+        const syncEff = (id, label, on) => { const b = el(id); b.textContent = `${label} ${on ? 'ON' : 'OFF'}`; b.classList.toggle('on', on); b.disabled = isBase; };
+        syncEff('effScanlines', 'SCANLINES', sel.effects.scanlines);
+        syncEff('effPaper', 'PAPEL', sel.effects.paperGrain);
+        syncEff('effGlow', 'GLOW', sel.effects.glow);
+        syncEff('effLcd', 'LCD', Boolean(sel.effects.lcdMatrix));
+
+        el('exportThemeBtn').disabled = isBase;
+        el('ejectSelectedThemeBtn').disabled = isBase;
+
+        const p = el('themePreview');
+        p.style.background = sel.colors.bg;
+        p.style.borderColor = sel.colors.fg;
+        p.style.color = sel.colors.fg;
+        el('previewTop').style.borderBottomColor = sel.colors.fg;
+        el('previewTopTitle').textContent = `22-Dec-26 | ${sel.name}`;
+        const invFg = lum(sel.colors.accent) > 0.42 ? '#0b0b09' : '#f4f4ee';
+        el('previewActiveRow').style.background = sel.colors.accent;
+        el('previewActiveRow').style.color = invFg;
+        el('previewFoot').style.background = sel.colors.accent;
+        el('previewFoot').style.color = invFg;
+        el('previewFoot').textContent = `Preview do cartucho externo · ${sel.id}.theme.json`;
+      }
+
+      function renderAll() {
+        el('brandBtn').textContent = state.brand.toUpperCase();
+        el('standbyBrand').textContent = state.brand.toUpperCase();
+        el('themesBrand').textContent = state.brand.toUpperCase();
+        const cats = getAllCategories();
+        const favCount = state.links.filter((l) => l.favorite).length;
+        el('catTabs').innerHTML = [
+          { id: 'Todas', label: `Todas (${state.links.length})` },
+          { id: 'Favoritos', label: `★ Fav (${favCount})` },
+          ...cats.map((c) => ({ id: c, label: `${CATEGORY_SHORT[c] || c} (${state.links.filter((l) => l.category === c).length})` })),
+        ].map((t) => `<button type="button" class="cat-tab ${state.selectedCategory === t.id ? 'active' : ''}" data-cat="${esc(t.id)}">${esc(t.label)}</button>`).join('');
+
+        el('clearFilterBtn').classList.toggle('hidden', !state.query);
+        const filtered = getFilteredLinks();
+        const selected = getSelectedLink(filtered);
+        if (!filtered.length) {
+          el('directoryList').innerHTML = `<div class="dir-empty"><div>NO ENTRIES FOUND FOR "${esc(state.query || state.selectedCategory)}"</div><button type="button" class="cmd-btn primary" id="emptyAddBtn">[N] ADICIONAR REGISTRO</button></div>`;
+          el('emptyAddBtn')?.addEventListener('click', () => openLinkModal());
+        } else {
+          el('directoryList').innerHTML = filtered.map((l, i) => {
+            const isSel = selected && selected.id === l.id;
+            return `<div class="dir-row ${isSel ? 'selected' : ''}" role="option" aria-selected="${isSel}" data-id="${esc(l.id)}"><span class="dir-idx">${String(i + 1).padStart(2, '0')}</span><span class="dir-title-wrap"><span class="dir-fav">${l.favorite ? '★' : '·'}</span><span class="dir-title">${esc(l.title)}</span></span><span class="dir-kind">${esc(CATEGORY_SHORT[l.category] || l.category)}</span></div>`;
+          }).join('');
+        }
+
+        if (selected) {
+          el('inspDevice').textContent = extractDomain(selected.url);
+          el('inspSubject').textContent = selected.category;
+          el('inspTitle').textContent = selected.title;
+          el('inspFavToggle').textContent = selected.favorite ? 'FAV ON' : 'FAV OFF';
+          el('inspFavToggle').classList.toggle('on', selected.favorite);
+          el('inspFavToggle').disabled = false;
+          el('inspKind').textContent = selected.tag ? `${selected.tag} · HTTPS` : 'Link · HTTPS';
+          ['btnOpen', 'btnEdit', 'btnCopy', 'btnDelete'].forEach((id) => el(id).disabled = false);
+        } else {
+          el('inspDevice').textContent = '—'; el('inspSubject').textContent = state.selectedCategory;
+          el('inspTitle').textContent = '—'; el('inspFavToggle').textContent = 'FAV OFF';
+          el('inspFavToggle').classList.remove('on'); el('inspFavToggle').disabled = true;
+          el('inspKind').textContent = '—';
+          ['btnOpen', 'btnEdit', 'btnCopy', 'btnDelete'].forEach((id) => el(id).disabled = true);
+        }
+
+        const total = state.links.length;
+        const pct = total ? Math.round((favCount / total) * 100) : 0;
+        const filled = Math.round((pct / 100) * 12);
+        const selIdx = selected ? filtered.findIndex((l) => l.id === selected.id) + 1 : 0;
+        el('statTotal').textContent = String(total);
+        el('statVisible').textContent = String(filtered.length);
+        el('statIndex').textContent = `${String(selIdx).padStart(2, '0')}/${String(filtered.length).padStart(2, '0')}`;
+        el('statFavPct').textContent = `${pct}%`;
+        el('statAsciiBar').textContent = `[${'█'.repeat(filled)}${'░'.repeat(12 - filled)}]`;
+        el('standbyStats').textContent = `${total} REGISTROS · ${favCount} FAVORITOS (${pct}%)`;
+        renderThemesPage();
+      }
+
+      function setViewMode(mode) {
+        if (state.viewMode !== mode) playUiTick('page');
+        state.viewMode = mode;
+        el('dashboardView').classList.toggle('hidden', mode !== 'dashboard');
+        el('themesView').classList.toggle('hidden', mode !== 'themes');
+        el('standbyView').classList.toggle('hidden', mode !== 'standby');
+        if (mode === 'themes') renderThemesPage();
+      }
+
+      function openModal(id) { el(id).classList.remove('hidden'); if (id !== 'ringModal') playUiTick('page'); }
+      function closeModal(id) { el(id).classList.add('hidden'); if (id !== 'ringModal') playUiTick('tick'); }
+      function isAnyModalOpen() { return ['linkModal', 'notesModal', 'alarmsModal', 'ringModal', 'helpModal', 'audioModal'].some((id) => !el(id).classList.contains('hidden')); }
+
+      function openLinkModal(editLink = null) {
+        state.editingLinkId = editLink ? editLink.id : null;
+        el('linkModalTitle').textContent = editLink ? 'EDITAR REGISTRO' : 'NOVO REGISTRO';
+        el('categoryDatalist').innerHTML = getAllCategories().map((c) => `<option value="${esc(c)}"></option>`).join('');
+        el('fTitle').value = editLink ? editLink.title : '';
+        el('fUrl').value = editLink ? editLink.url : 'https://';
+        el('fCategory').value = editLink ? editLink.category : (state.selectedCategory !== 'Todas' && state.selectedCategory !== 'Favoritos' ? state.selectedCategory : (getAllCategories()[0] || 'Projetos'));
+        el('fTag').value = editLink ? editLink.tag || '' : '';
+        state.formFav = editLink ? Boolean(editLink.favorite) : false;
+        el('fFavToggle').textContent = state.formFav ? 'ON' : 'OFF';
+        el('fFavToggle').classList.toggle('on', state.formFav);
+        openModal('linkModal');
+        setTimeout(() => el('fTitle').focus(), 20);
+      }
+
+      function updateInspectedTheme(mutator) {
+        const sel = getInspectTheme();
+        if (sel.id === SYSTEM_FALLBACK_THEME.id) return;
+        state.themes = state.themes.map((t) => {
+          if (t.id !== sel.id) return t;
+          const copy = { ...t, colors: { ...t.colors }, effects: { ...t.effects } };
+          mutator(copy);
+          return copy;
+        });
+        syncThemeChrome();
+        renderThemesPage();
+      }
+
+      function ejectTheme(id) {
+        const target = state.themes.find((t) => t.id === id);
+        state.themes = state.themes.filter((t) => t.id !== id);
+        if (state.activeThemeId === id) state.activeThemeId = state.themes[0]?.id ?? null;
+        if (state.inspectThemeId === id) state.inspectThemeId = state.activeThemeId ?? state.themes[0]?.id ?? null;
+        syncThemeChrome();
+        renderThemesPage();
+        playUiTick('page');
+        if (target) toast(`Tema "${target.name}" ejetado`);
+      }
+
+      // Bindings — Themes Page
+      el('fkThemes').addEventListener('click', () => setViewMode('themes'));
+      el('standbyThemesBtn').addEventListener('click', () => setViewMode('themes'));
+      el('themesExitBtn').addEventListener('click', () => setViewMode('dashboard'));
+      el('loadThemeBtn').addEventListener('click', () => el('loadThemeInput').click());
+      el('loadThemeInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0]; if (!file) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const c = parseThemeFile(String(r.result));
+            const idx = state.themes.findIndex((t) => t.id === c.id);
+            if (idx >= 0) state.themes[idx] = c; else state.themes.push(c);
+            state.activeThemeId = c.id;
+            state.inspectThemeId = c.id;
+            syncThemeChrome();
+            renderThemesPage();
+            playUiTick('confirm');
+            toast(`Tema "${c.name}" carregado`);
+          } catch (err) { toast(`Erro: ${err.message || 'Arquivo inválido'}`); }
+          finally { e.target.value = ''; }
+        };
+        r.readAsText(file);
+      });
+
+      el('restoreThemesBtn').addEventListener('click', () => {
+        state.themes = DEFAULT_THEMES.map((t) => ({ ...t, colors: { ...t.colors }, effects: { ...t.effects } }));
+        state.activeThemeId = state.themes[0].id;
+        state.inspectThemeId = state.themes[0].id;
+        syncThemeChrome(); renderThemesPage(); playUiTick('page');
+        toast('5 cartuchos padrão restaurados');
+      });
+
+      el('cartridgeList').addEventListener('click', (e) => {
+        const act = e.target.closest('[data-act-theme]');
+        if (act) {
+          const id = act.dataset.actTheme;
+          state.activeThemeId = id; state.inspectThemeId = id;
+          syncThemeChrome(); renderThemesPage(); playUiTick('confirm');
+          toast(`Tema "${getActiveTheme().name}" ativado`);
+          return;
+        }
+        const ej = e.target.closest('[data-eject-theme]');
+        if (ej) { ejectTheme(ej.dataset.ejectTheme); return; }
+        const item = e.target.closest('[data-theme-id]');
+        if (item) {
+          if (state.inspectThemeId !== item.dataset.themeId) playUiTick('tick');
+          state.inspectThemeId = item.dataset.themeId;
+          renderThemesPage();
+        }
+      });
+
+      el('themeNameInput').addEventListener('input', (e) => updateInspectedTheme((t) => { t.name = e.target.value.toUpperCase(); }));
+      const bindColor = (pickerId, hexId, key) => {
+        el(pickerId).addEventListener('input', (e) => updateInspectedTheme((t) => {
+          t.colors[key] = e.target.value;
+          delete t.colors.outerBg; delete t.colors.panelBg; delete t.colors.fgBright; delete t.colors.fgMuted; delete t.colors.fgDim; delete t.colors.invFg;
+        }));
+        el(hexId).addEventListener('input', (e) => {
+          if (isHex(e.target.value)) updateInspectedTheme((t) => {
+            t.colors[key] = e.target.value;
+            delete t.colors.outerBg; delete t.colors.panelBg; delete t.colors.fgBright; delete t.colors.fgMuted; delete t.colors.fgDim; delete t.colors.invFg;
+          });
+        });
+      };
+      bindColor('colorBg', 'colorBgHex', 'bg');
+      bindColor('colorFg', 'colorFgHex', 'fg');
+      bindColor('colorAccent', 'colorAccentHex', 'accent');
+
+      el('effScanlines').addEventListener('click', () => { playUiTick('tick'); updateInspectedTheme((t) => { t.effects.scanlines = !t.effects.scanlines; }); });
+      el('effPaper').addEventListener('click', () => { playUiTick('tick'); updateInspectedTheme((t) => { t.effects.paperGrain = !t.effects.paperGrain; }); });
+      el('effGlow').addEventListener('click', () => { playUiTick('tick'); updateInspectedTheme((t) => { t.effects.glow = !t.effects.glow; }); });
+      el('effLcd').addEventListener('click', () => { playUiTick('tick'); updateInspectedTheme((t) => { t.effects.lcdMatrix = !t.effects.lcdMatrix; }); });
+
+      el('exportThemeBtn').addEventListener('click', () => {
+        const sel = getInspectTheme(); if (sel.id === SYSTEM_FALLBACK_THEME.id) return;
+        const payload = { id: sel.id, name: sel.name, version: sel.version || 1, author: sel.author || 'AmberDeck', colors: { bg: sel.colors.bg, fg: sel.colors.fg, accent: sel.colors.accent }, effects: sel.effects };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = `${sel.id}.theme.json`; a.click(); URL.revokeObjectURL(url);
+        playUiTick('confirm'); toast(`Cartucho "${sel.id}.theme.json" exportado`);
+      });
+      el('ejectSelectedThemeBtn').addEventListener('click', () => ejectTheme(getInspectTheme().id));
+
+      // Bindings — Main Dashboard
+      el('catTabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.cat-tab'); if (!btn) return;
+        if (state.selectedCategory !== btn.dataset.cat) playUiTick('page');
+        state.selectedCategory = btn.dataset.cat; state.selectedId = null; renderAll();
+      });
+      el('directoryList').addEventListener('click', (e) => {
+        const row = e.target.closest('.dir-row'); if (!row) return;
+        if (state.selectedId !== row.dataset.id) playUiTick('tick');
+        state.selectedId = row.dataset.id; renderAll();
+      });
+      el('directoryList').addEventListener('dblclick', (e) => {
+        const row = e.target.closest('.dir-row'); if (!row) return;
+        state.selectedId = row.dataset.id;
+        const l = getSelectedLink(); if (!l) return;
+        playUiTick('confirm'); window.open(l.url, '_blank', 'noopener,noreferrer'); toast(`Abrindo "${l.title}"`);
+      });
+      el('filterInput').addEventListener('input', (e) => { state.query = e.target.value; state.selectedId = null; renderAll(); });
+      el('clearFilterBtn').addEventListener('click', () => { state.query = ''; el('filterInput').value = ''; renderAll(); el('filterInput').focus(); });
+      el('gridClock').addEventListener('click', () => { state.use12h = !state.use12h; writeStr(STORAGE_KEYS.clockFormat, state.use12h); playUiTick('tick'); renderClock(); });
+      el('brandBtn').addEventListener('click', () => { el('brandBtn').classList.add('hidden'); el('brandInput').value = state.brand; el('brandInput').classList.remove('hidden'); el('brandInput').focus(); el('brandInput').select(); });
+      function commitBrand() { const v = el('brandInput').value.trim(); if (v) { state.brand = v; writeStr(STORAGE_KEYS.brand, v); } el('brandInput').classList.add('hidden'); el('brandBtn').classList.remove('hidden'); renderAll(); }
+      el('brandInput').addEventListener('blur', commitBrand);
+      el('brandInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') commitBrand(); if (e.key === 'Escape') { el('brandInput').classList.add('hidden'); el('brandBtn').classList.remove('hidden'); } });
+
+      el('inspFavToggle').addEventListener('click', () => { const l = getSelectedLink(); if (!l) return; l.favorite = !l.favorite; writeJSON(STORAGE_KEYS.links, state.links); playUiTick('confirm'); renderAll(); toast(`"${l.title}" ${l.favorite ? 'fixado como favorito' : 'removido dos favoritos'}`); });
+      el('btnOpen').addEventListener('click', () => { const l = getSelectedLink(); if (!l) return; playUiTick('confirm'); window.open(l.url, '_blank', 'noopener,noreferrer'); toast(`Abrindo "${l.title}"`); });
+      el('btnEdit').addEventListener('click', () => { const l = getSelectedLink(); if (l) openLinkModal(l); });
+      el('btnCopy').addEventListener('click', () => { const l = getSelectedLink(); if (!l) return; playUiTick('confirm'); navigator.clipboard?.writeText(l.url).then(() => toast('URL copiada')).catch(() => toast(l.url)); });
+      el('btnDelete').addEventListener('click', () => {
+        const f = getFilteredLinks(); const l = getSelectedLink(f); if (!l) return;
+        const idx = f.findIndex((x) => x.id === l.id);
+        state.links = state.links.filter((x) => x.id !== l.id);
+        const rem = getFilteredLinks(); state.selectedId = rem[Math.min(idx, rem.length - 1)]?.id ?? null;
+        writeJSON(STORAGE_KEYS.links, state.links); playUiTick('page'); renderAll(); toast(`"${l.title}" removido`);
+      });
+
+      el('fkNew').addEventListener('click', () => openLinkModal());
+      el('fkNotes').addEventListener('click', () => { el('notesTextarea').value = state.notes; openModal('notesModal'); setTimeout(() => el('notesTextarea').focus(), 20); });
+      el('fkAlarms').addEventListener('click', () => { renderAlarms(); openModal('alarmsModal'); });
+      el('fkStandby').addEventListener('click', () => setViewMode('standby'));
+      el('fkSound').addEventListener('click', () => { state.soundEnabled = !state.soundEnabled; applySoundMode(); if (state.soundEnabled) playUiTick('confirm'); toast(`Som eletrônico: ${state.soundEnabled ? 'ON' : 'OFF'}`); });
+      el('fkHelp').addEventListener('click', () => openModal('helpModal'));
+      el('fkExport').addEventListener('click', () => {
+        const payload = { version: 2, exportedAt: new Date().toISOString(), brandName: state.brand, categories: getAllCategories(), links: state.links, notes: state.notes, alarms: state.alarms, themes: state.themes, activeThemeId: state.activeThemeId };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `amberdeck-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(url);
+        playUiTick('confirm'); toast('Backup JSON exportado');
+      });
+      el('fkImport').addEventListener('click', () => el('importFileInput').click());
+      el('importFileInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0]; if (!file) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const p = JSON.parse(String(r.result));
+            if (!Array.isArray(p.links)) throw new Error('Inválido');
+            state.links = p.links;
+            state.baseCategories = Array.isArray(p.categories) ? p.categories : Array.from(new Set(p.links.map((x) => x.category)));
+            if (typeof p.brandName === 'string' && p.brandName.trim()) { state.brand = p.brandName.trim(); writeStr(STORAGE_KEYS.brand, state.brand); }
+            if (typeof p.notes === 'string') { state.notes = p.notes; writeStr(STORAGE_KEYS.notes, state.notes); }
+            if (Array.isArray(p.alarms)) { state.alarms = p.alarms; writeJSON(STORAGE_KEYS.alarms, state.alarms); }
+            if (Array.isArray(p.themes)) { state.themes = p.themes; state.activeThemeId = p.activeThemeId ?? p.themes[0]?.id ?? null; syncThemeChrome(); }
+            writeJSON(STORAGE_KEYS.links, state.links); writeJSON(STORAGE_KEYS.categories, state.baseCategories);
+            state.selectedId = null; renderAll(); playUiTick('confirm'); toast(`Importados ${p.links.length} registros`);
+          } catch { toast('Erro: arquivo JSON inválido'); }
+          finally { e.target.value = ''; }
+        };
+        r.readAsText(file);
+      });
+
+      el('standbyAlarmBtn').addEventListener('click', () => { renderAlarms(); openModal('alarmsModal'); });
+      el('standbyExitBtn').addEventListener('click', () => setViewMode('dashboard'));
+
+      document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => closeModal(b.dataset.close)));
+      document.querySelectorAll('.modal-backdrop').forEach((bd) => bd.addEventListener('click', (e) => { if (e.target === bd && bd.id !== 'ringModal') closeModal(bd.id); }));
+
+      el('fFavToggle').addEventListener('click', () => { state.formFav = !state.formFav; el('fFavToggle').textContent = state.formFav ? 'ON' : 'OFF'; el('fFavToggle').classList.toggle('on', state.formFav); });
+      el('linkForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = el('fTitle').value.trim(), url = el('fUrl').value.trim(), category = el('fCategory').value.trim(), tag = el('fTag').value.trim();
+        if (!title || !url || !category) return;
+        if (!state.baseCategories.includes(category)) { state.baseCategories.push(category); writeJSON(STORAGE_KEYS.categories, state.baseCategories); }
+        if (state.editingLinkId) {
+          state.links = state.links.map((x) => x.id === state.editingLinkId ? { ...x, title, url, category, tag: tag || undefined, favorite: state.formFav } : x);
+          state.selectedId = state.editingLinkId; toast(`"${title}" atualizado`);
+        } else {
+          const id = `link_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+          state.links.push({ id, title, url, category, tag: tag || undefined, favorite: state.formFav });
+          state.selectedId = id; toast(`"${title}" adicionado`);
+        }
+        writeJSON(STORAGE_KEYS.links, state.links); closeModal('linkModal'); playUiTick('confirm'); renderAll();
+      });
+
+      el('notesTextarea').addEventListener('input', (e) => { state.notes = e.target.value; writeStr(STORAGE_KEYS.notes, state.notes); });
+      el('notesClearBtn').addEventListener('click', () => { state.notes = ''; el('notesTextarea').value = ''; writeStr(STORAGE_KEYS.notes, ''); toast('Notas limpas'); });
+      el('notesCopyBtn').addEventListener('click', () => navigator.clipboard?.writeText(state.notes).then(() => toast('Notas copiadas')));
+
+      function renderAlarms() {
+        el('alarmsList').innerHTML = !state.alarms.length
+          ? '<div style="color:var(--fg-muted);font-size:12px;padding:10px 0;text-align:center">Nenhum alarme configurado.</div>'
+          : state.alarms.sort((a, b) => a.time.localeCompare(b.time)).map((a) => `<div class="alarm-row"><span class="alarm-time">${esc(a.time)}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.label || 'Alarme')}</span><button type="button" class="grid-toggle ${a.enabled ? 'on' : ''}" data-alarm-toggle="${esc(a.id)}">${a.enabled ? 'ON' : 'OFF'}</button><button type="button" class="cmd-btn" data-alarm-del="${esc(a.id)}">DEL</button></div>`).join('');
+      }
+      el('alarmForm').addEventListener('submit', (e) => { e.preventDefault(); const t = el('alarmTimeInput').value, l = el('alarmLabelInput').value.trim() || 'Alarme'; if (!t) return; state.alarms.push({ id: `alm_${Date.now()}`, time: t, label: l, enabled: true }); writeJSON(STORAGE_KEYS.alarms, state.alarms); el('alarmLabelInput').value = ''; renderAlarms(); renderClock(); playUiTick('confirm'); toast(`Alarme ${t} ativado`); });
+      el('alarmsList').addEventListener('click', (e) => {
+        const tg = e.target.closest('[data-alarm-toggle]'); if (tg) { state.alarms = state.alarms.map((a) => a.id === tg.dataset.alarmToggle ? { ...a, enabled: !a.enabled } : a); writeJSON(STORAGE_KEYS.alarms, state.alarms); renderAlarms(); renderClock(); playUiTick('tick'); return; }
+        const dl = e.target.closest('[data-alarm-del]'); if (dl) { state.alarms = state.alarms.filter((a) => a.id !== dl.dataset.alarmDel); writeJSON(STORAGE_KEYS.alarms, state.alarms); renderAlarms(); renderClock(); playUiTick('page'); toast('Alarme removido'); }
+      });
+      el('testChimeBtn').addEventListener('click', playChime);
+      el('dismissRingBtn').addEventListener('click', stopRinging);
+      el('snoozeBtn').addEventListener('click', () => {
+        if (!state.ringingAlarm) return;
+        const d = new Date(Date.now() + 5 * 60 * 1000);
+        const sTime = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        state.alarms.push({ id: `alm_snz_${Date.now()}`, time: sTime, label: `${state.ringingAlarm.label} (soneca)`, enabled: true });
+        writeJSON(STORAGE_KEYS.alarms, state.alarms); stopRinging(); renderClock(); toast(`Soneca definida para ${sTime}`);
+      });
+      el('restoreDefaultsBtn').addEventListener('click', () => {
+        state.baseCategories = [...DEFAULT_CATEGORIES]; state.links = DEFAULT_LINKS.map((l) => ({ ...l })); state.selectedCategory = 'Todas'; state.query = ''; el('filterInput').value = ''; state.selectedId = null;
+        writeJSON(STORAGE_KEYS.categories, state.baseCategories); writeJSON(STORAGE_KEYS.links, state.links); closeModal('helpModal'); renderAll(); playUiTick('page'); toast('Links padrão restaurados');
+      });
+
+      // Soundtrack Deck (Ambient Synth + Local File + YouTube)
+      const AMBIENT_PROFILES = {
+        ambar: { label: 'AMBAR — Analog Synth', desc: 'Pad quente de fósforo + arpejo sci-fi anos 80', padFreqs: [110, 164.81, 220], notes: [220, 261.63, 329.63, 392, 329.63, 293.66], wave: 'triangle', padWave: 'sawtooth', cutoff: 520, intervalMs: 1450, noteDur: 1.6, noteGain: 0.045, padGain: 0.032 },
+        papel: { label: 'PAPEL — Minimal Air', desc: 'Notas pentatônicas espaçadas e suaves', padFreqs: [130.81, 196], notes: [261.63, 293.66, 329.63, 392, 440, 523.25], wave: 'sine', padWave: 'sine', cutoff: 900, intervalMs: 2200, noteDur: 2.6, noteGain: 0.035, padGain: 0.018 },
+        cryo: { label: 'CRYO — Glacial Drone', desc: 'Quintas cristalinas frias e harmônicos agudos', padFreqs: [146.83, 220, 293.66], notes: [440, 587.33, 659.25, 440, 523.25], wave: 'sine', padWave: 'triangle', cutoff: 760, intervalMs: 2050, noteDur: 2.8, noteGain: 0.03, padGain: 0.028 },
+        oliva: { label: 'OLIVA — Retro LCD Pulse', desc: 'Pulso chip minimalista estilo console portátil', padFreqs: [98, 146.83], notes: [196, 246.94, 293.66, 392, 293.66, 246.94], wave: 'square', padWave: 'triangle', cutoff: 620, intervalMs: 680, noteDur: 0.28, noteGain: 0.018, padGain: 0.022 },
+        sinal: { label: 'SINAL — Darkwave Pulse', desc: 'Grave pulsante e arpejo menor sintético', padFreqs: [82.41, 123.47, 164.81], notes: [164.81, 196, 246.94, 329.63, 246.94, 220], wave: 'sawtooth', padWave: 'sawtooth', cutoff: 440, intervalMs: 560, noteDur: 0.42, noteGain: 0.028, padGain: 0.03 },
+        base: { label: 'BASE — Neutral Hum', desc: 'Tom neutro minimalista de console', padFreqs: [110, 165], notes: [220, 330], wave: 'sine', padWave: 'sine', cutoff: 480, intervalMs: 2400, noteDur: 2.2, noteGain: 0.025, padGain: 0.02 },
+      };
+
+      const audioState = {
+        tab: 'ambient',
+        ambientPlaying: false,
+        filePlaying: false,
+        fileUrl: null,
+        fileName: null,
+        fileLoop: true,
+        volume: Math.max(0, Math.min(1, Number(readStr('amberdeck_audio_volume_v1', '0.45')) || 0.45)),
+        radioUrl: readStr('amberdeck_radio_url_v1', ''),
+        radioStatus: 'idle',
+        radioStations: Array.isArray(readJSON('amberdeck_radio_stations_v1', [])) ? readJSON('amberdeck_radio_stations_v1', []) : [],
+        ctx: null, master: null, filter: null, padOscs: [], padGain: null, timer: null, step: 0, themeId: 'ambar',
+      };
+
+      function parseM3u(content) {
+        const lines = String(content || '').split(/\r?\n/);
+        const list = []; let pending = '';
+        for (const raw of lines) {
+          const line = raw.trim(); if (!line) continue;
+          if (line.startsWith('#EXTINF')) { const idx = line.indexOf(','); pending = idx >= 0 ? line.slice(idx + 1).trim() : ''; continue; }
+          if (line.startsWith('#')) continue;
+          if (/^https?:\/\//i.test(line)) {
+            let name = pending;
+            if (!name) { try { name = new URL(line).hostname.replace(/^www\./, ''); } catch { name = `Estação ${list.length + 1}`; } }
+            list.push({ name, url: line }); pending = '';
+          }
+        }
+        return list;
+      }
+
+      const RADIO_STATUS_LABELS = { idle: 'DESCONECTADO', loading: 'CONECTANDO...', playing: 'AO VIVO', paused: 'PAUSADO', error: 'ERRO AO CONECTAR' };
+      const getProfile = () => AMBIENT_PROFILES[(getActiveTheme().id || '').toLowerCase()] || AMBIENT_PROFILES.ambar;
+
+      function clearAmbientNodes() {
+        if (audioState.timer) { clearInterval(audioState.timer); audioState.timer = null; }
+        audioState.padOscs.forEach((o) => { try { o.stop(); o.disconnect(); } catch {} });
+        audioState.padOscs = [];
+        if (audioState.padGain) { try { audioState.padGain.disconnect(); } catch {} audioState.padGain = null; }
+      }
+
+      function buildAmbientVoice(p) {
+        if (!audioState.ctx || !audioState.filter) return;
+        clearAmbientNodes(); audioState.step = 0;
+        const t = audioState.ctx.currentTime;
+        audioState.filter.frequency.setTargetAtTime(p.cutoff, t, 0.4);
+        audioState.padGain = audioState.ctx.createGain();
+        audioState.padGain.gain.setValueAtTime(0.0001, t);
+        audioState.padGain.gain.linearRampToValueAtTime(p.padGain, t + 0.9);
+        audioState.padGain.connect(audioState.filter);
+        p.padFreqs.forEach((f, i) => {
+          const o = audioState.ctx.createOscillator(); o.type = p.padWave; o.frequency.value = f; o.detune.value = (i - 1) * 5;
+          o.connect(audioState.padGain); o.start(t); audioState.padOscs.push(o);
+        });
+        const playStep = () => {
+          if (!audioState.ambientPlaying || !audioState.ctx) return;
+          const now = audioState.ctx.currentTime;
+          const freq = p.notes[audioState.step % p.notes.length]; audioState.step += 1;
+          const o = audioState.ctx.createOscillator(); const g = audioState.ctx.createGain();
+          o.type = p.wave; o.frequency.setValueAtTime(freq, now);
+          g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(p.noteGain, now + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, now + p.noteDur);
+          o.connect(g); g.connect(audioState.filter); o.start(now); o.stop(now + p.noteDur + 0.05);
+        };
+        playStep();
+        audioState.timer = setInterval(playStep, p.intervalMs);
+      }
+
+      function startAmbient() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext; if (!AudioCtx) return;
+        if (!audioState.ctx) {
+          audioState.ctx = new AudioCtx();
+          audioState.master = audioState.ctx.createGain(); audioState.master.gain.value = 0.0001;
+          audioState.analyser = audioState.ctx.createAnalyser(); audioState.analyser.fftSize = 128; audioState.analyser.smoothingTimeConstant = 0.78;
+          audioState.filter = audioState.ctx.createBiquadFilter(); audioState.filter.type = 'lowpass'; audioState.filter.frequency.value = 520; audioState.filter.Q.value = 1.1;
+          audioState.filter.connect(audioState.master); audioState.master.connect(audioState.analyser); audioState.analyser.connect(audioState.ctx.destination);
+        }
+        if (audioState.ctx.state === 'suspended') audioState.ctx.resume().catch(() => {});
+        audioState.ambientPlaying = true;
+        audioState.themeId = getActiveTheme().id;
+        buildAmbientVoice(getProfile());
+        audioState.master.gain.cancelScheduledValues(audioState.ctx.currentTime);
+        audioState.master.gain.setTargetAtTime(Math.max(0.0001, audioState.volume), audioState.ctx.currentTime, 0.25);
+      }
+
+      function stopAmbient() {
+        audioState.ambientPlaying = false;
+        if (audioState.ctx && audioState.master) {
+          audioState.master.gain.cancelScheduledValues(audioState.ctx.currentTime);
+          audioState.master.gain.setTargetAtTime(0.0001, audioState.ctx.currentTime, 0.18);
+        }
+        setTimeout(() => { if (!audioState.ambientPlaying) clearAmbientNodes(); }, 320);
+      }
+
+      function renderAudioUI() {
+        const p = getProfile();
+        el('ambientProfileTitle').textContent = p.label;
+        el('ambientProfileDesc').textContent = p.desc;
+        el('ambientStatusText').textContent = audioState.ambientPlaying ? 'REPRODUZINDO' : 'PARADO';
+        el('toggleAmbientBtn').textContent = audioState.ambientPlaying ? 'STOP AMBIENTE' : 'PLAY AMBIENTE';
+
+        el('audioFileTitle').textContent = audioState.fileName || 'NENHUM CARTUCHO DE ÁUDIO';
+        el('audioFileStatusText').textContent = audioState.fileName ? (audioState.filePlaying ? 'REPRODUZINDO' : 'PAUSADO') : 'VAZIO';
+        ['toggleAudioFileBtn', 'toggleAudioLoopBtn', 'ejectAudioFileBtn'].forEach((id) => el(id).classList.toggle('hidden', !audioState.fileName));
+        el('toggleAudioFileBtn').textContent = audioState.filePlaying ? 'PAUSE' : 'PLAY';
+        el('toggleAudioLoopBtn').textContent = `LOOP ${audioState.fileLoop ? 'ON' : 'OFF'}`;
+        el('toggleAudioLoopBtn').classList.toggle('on', audioState.fileLoop);
+
+        const volPct = Math.round(audioState.volume * 100);
+        const bar = Math.round(audioState.volume * 12);
+        el('audioVolRange').value = String(volPct);
+        el('audioVolText').textContent = `[${'█'.repeat(bar)}${'░'.repeat(12 - bar)}] ${String(volPct).padStart(3, '0')}%`;
+        el('audioVolumeRow').classList.remove('hidden');
+
+        document.querySelectorAll('[data-audio-tab]').forEach((b) => b.classList.toggle('active', b.dataset.audioTab === audioState.tab));
+        el('audioPanelAmbient').classList.toggle('hidden', audioState.tab !== 'ambient');
+        el('audioPanelFile').classList.toggle('hidden', audioState.tab !== 'file');
+        el('audioPanelRadio').classList.toggle('hidden', audioState.tab !== 'radio');
+
+        const activeSt = audioState.radioStations.find((s) => s.url === audioState.radioUrl);
+        el('radioUrlInput').value = audioState.radioUrl;
+        el('radioTitle').textContent = activeSt ? activeSt.name : (audioState.radioUrl || 'NENHUM STREAM CONECTADO');
+        el('radioDesc').textContent = audioState.radioStatus === 'error'
+          ? 'Não foi possível reproduzir este link. Verifique se é um stream direto (MP3/AAC/OGG).'
+          : 'Cole uma URL direta de webrádio ou carregue um arquivo de playlist .M3U / .M3U8.';
+        el('radioStatusText').textContent = RADIO_STATUS_LABELS[audioState.radioStatus] || 'DESCONECTADO';
+        el('radioActionRow').classList.toggle('hidden', !audioState.radioUrl);
+        el('toggleRadioBtn').textContent = audioState.radioStatus === 'playing' ? 'PAUSE' : 'PLAY';
+        el('clearM3uBtn').classList.toggle('hidden', !audioState.radioStations.length);
+        el('clearM3uBtn').textContent = `LIMPAR LISTA (${audioState.radioStations.length})`;
+        const stList = el('radioStationList');
+        stList.classList.toggle('hidden', !audioState.radioStations.length);
+        stList.innerHTML = audioState.radioStations.map((s, idx) =>
+          `<button type="button" class="radio-station-item ${s.url === audioState.radioUrl ? 'active' : ''}" data-station-url="${esc(s.url)}"><span class="dir-idx">${String(idx + 1).padStart(2, '0')}</span><span class="radio-station-name">${esc(s.name)}</span></button>`
+        ).join('');
+
+        const playing = audioState.ambientPlaying || audioState.filePlaying || audioState.radioStatus === 'playing';
+        el('fkAudio').textContent = playing ? '[F8] TRILHA ON' : '[F8] TRILHA';
+        el('fkAudio').classList.toggle('active', playing);
+        el('standbyAudioBtn').textContent = playing ? '[F8] TRILHA ON' : '[F8] TRILHA';
+        el('standbyAudioBtn').classList.toggle('active', playing);
+      }
+
+      // Standby 4-mode Soundtrack Visualizer (WAVE / BARS / ASCII / RADAR)
+      const VIZ_MODES = ['wave', 'bars', 'ascii', 'radar'];
+      const VIZ_LABELS = { wave: 'WAVE', bars: 'BARS', ascii: 'ASCII', radar: 'RADAR' };
+      const ASCII_BLOCKS = ['▁', '▂', '▃', '▄', '▅', '▆', '▇', '█'];
+      let vizMode = VIZ_MODES.includes(readStr('amberdeck_viz_mode_v1', 'wave')) ? readStr('amberdeck_viz_mode_v1', 'wave') : 'wave';
+      const vizFreq = new Uint8Array(64);
+      const vizTime = new Uint8Array(64);
+      const vizStart = performance.now();
+
+      function syncVizLabels() {
+        const label = VIZ_LABELS[vizMode];
+        el('standbyVizBtn').textContent = `[V] ${label}`;
+        el('standbyVizCanvas').classList.toggle('hidden', vizMode === 'ascii');
+        el('standbyVizAscii').classList.toggle('hidden', vizMode !== 'ascii');
+        el('standbyVizCanvas').height = vizMode === 'radar' ? 120 : 84;
+        const playing = audioState.ambientPlaying || audioState.filePlaying;
+        el('standbyVizLabel').textContent = `VIS: ${label} · ${playing ? 'AUDIO ATIVO' : 'MODO IDLE'}`;
+      }
+      function cycleViz() {
+        vizMode = VIZ_MODES[(VIZ_MODES.indexOf(vizMode) + 1) % VIZ_MODES.length];
+        writeStr('amberdeck_viz_mode_v1', vizMode);
+        playUiTick('tick');
+        syncVizLabels();
+      }
+      el('standbyVizBtn').addEventListener('click', cycleViz);
+      el('standbyVizBox').addEventListener('click', cycleViz);
+      el('standbyAudioBtn').addEventListener('click', () => { renderAudioUI(); openModal('audioModal'); });
+
+      function drawStandbyViz(ts) {
+        if (state.viewMode === 'standby') {
+          const t = (ts - vizStart) / 1000;
+          const st = getComputedStyle(document.documentElement);
+          const fg = st.getPropertyValue('--fg').trim() || '#f6b93b';
+          const fgBright = st.getPropertyValue('--fg-bright').trim() || fg;
+          const fgDim = st.getPropertyValue('--fg-dim').trim() || 'rgba(246,185,59,0.28)';
+          const playing = audioState.ambientPlaying || audioState.filePlaying || audioState.radioStatus === 'playing';
+
+          const hasLive = Boolean(audioState.analyser && audioState.ambientPlaying);
+          if (hasLive) {
+            audioState.analyser.getByteFrequencyData(vizFreq);
+            audioState.analyser.getByteTimeDomainData(vizTime);
+          } else {
+            const amp = playing ? 0.85 : 0.24;
+            for (let i = 0; i < 64; i += 1) {
+              const wv = Math.sin(t * 2.1 + i * 0.26) * 0.5 + Math.cos(t * 1.15 - i * 0.14) * 0.5;
+              vizTime[i] = Math.round(128 + wv * 64 * amp);
+              const br = Math.abs(Math.sin(t * 1.9 + i * 0.34)) * 0.65 + Math.abs(Math.cos(t * 0.9 + i * 0.12)) * 0.35;
+              vizFreq[i] = Math.round(br * 220 * amp + 14);
+            }
+          }
+
+          const getBand = (idx, count) => {
+            if (!hasLive) return vizFreq[idx % vizFreq.length] / 255;
+            const center = (count - 1) / 2;
+            const dist = Math.abs(idx - center) / Math.max(1, center);
+            const bin = Math.min(13, Math.floor(dist * 11));
+            const raw = vizFreq[bin] / 255;
+            const ripple = Math.sin(t * 2.6 + idx * 0.55) * 0.06;
+            return Math.max(0.06, Math.min(1, raw * 1.15 + ripple));
+          };
+
+          el('standbyVizLabel').textContent = `VIS: ${VIZ_LABELS[vizMode]} · ${playing ? 'AUDIO ATIVO' : 'MODO IDLE'}`;
+
+          if (vizMode === 'ascii') {
+            let line = '';
+            const cols = 22;
+            for (let i = 0; i < cols; i += 1) {
+              line += ASCII_BLOCKS[Math.min(7, Math.floor(getBand(i, cols) * 8))];
+            }
+            el('standbyVizAscii').textContent = line;
+          } else {
+            const cv = el('standbyVizCanvas');
+            const ctx = cv.getContext('2d');
+            const w = cv.width; const h = cv.height;
+            ctx.clearRect(0, 0, w, h);
+            if (vizMode === 'wave') {
+              ctx.strokeStyle = fgDim; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+              ctx.strokeStyle = fgBright; ctx.lineWidth = 2; ctx.beginPath();
+              for (let i = 0; i < 64; i += 1) {
+                const x = (i / 63) * w; const y = h / 2 + ((vizTime[i] - 128) / 128) * (h * 0.42);
+                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+              }
+              ctx.stroke();
+            } else if (vizMode === 'bars') {
+              const bars = 28; const gap = 4; const bw = (w - gap * (bars - 1)) / bars;
+              for (let i = 0; i < bars; i += 1) {
+                const v = Math.max(0.06, getBand(i, bars));
+                const cnt = Math.max(1, Math.floor((v * (h - 6)) / 6));
+                ctx.fillStyle = v > 0.65 ? fgBright : fg;
+                for (let s = 0; s < cnt; s += 1) ctx.fillRect(i * (bw + gap), h - (s + 1) * 6, bw, 4);
+              }
+            } else if (vizMode === 'radar') {
+              const cx = w / 2; const cy = h / 2; const r0 = Math.min(w, h) * 0.24;
+              ctx.strokeStyle = fgDim; ctx.lineWidth = 1;
+              ctx.beginPath(); ctx.arc(cx, cy, r0, 0, Math.PI * 2); ctx.stroke();
+              ctx.beginPath(); ctx.arc(cx, cy, r0 * 1.48, 0, Math.PI * 2); ctx.stroke();
+              ctx.strokeStyle = fgBright; ctx.lineWidth = 1.75; ctx.beginPath();
+              for (let i = 0; i <= 40; i += 1) {
+                const a = (i / 40) * Math.PI * 2 - Math.PI / 2;
+                const r = r0 + getBand(i % 40, 40) * (r0 * 0.72);
+                const x = cx + Math.cos(a) * r; const y = cy + Math.sin(a) * r;
+                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+              }
+              ctx.closePath(); ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(drawStandbyViz);
+      }
+      syncVizLabels();
+      requestAnimationFrame(drawStandbyViz);
+
+      const origSyncThemeChrome = syncThemeChrome;
+      syncThemeChrome = function () {
+        origSyncThemeChrome();
+        const curId = getActiveTheme().id;
+        if (audioState.ambientPlaying && curId !== audioState.themeId) {
+          audioState.themeId = curId;
+          buildAmbientVoice(getProfile());
+        }
+        renderAudioUI();
+      };
+
+      function pauseRadio() {
+        const r = el('radioAudioPlayer');
+        r.pause();
+        if (audioState.radioStatus === 'playing' || audioState.radioStatus === 'loading') audioState.radioStatus = 'paused';
+      }
+
+      const rEl = el('radioAudioPlayer');
+      rEl.addEventListener('playing', () => { audioState.radioStatus = 'playing'; renderAudioUI(); });
+      rEl.addEventListener('pause', () => { if (audioState.radioStatus === 'playing') { audioState.radioStatus = 'paused'; renderAudioUI(); } });
+      rEl.addEventListener('error', () => { if (audioState.radioUrl) { audioState.radioStatus = 'error'; renderAudioUI(); } });
+
+      el('fkAudio').addEventListener('click', () => { renderAudioUI(); openModal('audioModal'); });
+      document.querySelectorAll('[data-audio-tab]').forEach((b) => b.addEventListener('click', () => { audioState.tab = b.dataset.audioTab; playUiTick('tick'); renderAudioUI(); }));
+      el('toggleAmbientBtn').addEventListener('click', () => {
+        if (audioState.ambientPlaying) { stopAmbient(); toast('Trilha ambiente pausada'); }
+        else { const a = el('localAudioPlayer'); if (!a.paused) { a.pause(); audioState.filePlaying = false; } pauseRadio(); startAmbient(); toast(`Trilha ambiente: ${getActiveTheme().name}`); }
+        playUiTick('confirm'); renderAudioUI();
+      });
+      el('loadAudioFileBtn').addEventListener('click', () => el('audioFileInput').click());
+      el('audioFileInput').addEventListener('change', (e) => {
+        const f = e.target.files?.[0]; if (!f) return;
+        if (audioState.ambientPlaying) stopAmbient();
+        pauseRadio();
+        if (audioState.fileUrl) URL.revokeObjectURL(audioState.fileUrl);
+        audioState.fileUrl = URL.createObjectURL(f); audioState.fileName = f.name;
+        const a = el('localAudioPlayer'); a.src = audioState.fileUrl; a.loop = audioState.fileLoop; a.volume = audioState.volume;
+        a.play().then(() => { audioState.filePlaying = true; renderAudioUI(); }).catch(() => { audioState.filePlaying = false; renderAudioUI(); });
+        playUiTick('confirm'); toast(`Faixa carregada: ${f.name}`); e.target.value = '';
+      });
+      el('toggleAudioFileBtn').addEventListener('click', () => {
+        const a = el('localAudioPlayer'); if (!audioState.fileUrl) return;
+        if (a.paused) { if (audioState.ambientPlaying) stopAmbient(); pauseRadio(); a.play().then(() => { audioState.filePlaying = true; renderAudioUI(); }).catch(() => {}); }
+        else { a.pause(); audioState.filePlaying = false; renderAudioUI(); }
+        playUiTick('tick');
+      });
+      el('toggleAudioLoopBtn').addEventListener('click', () => { audioState.fileLoop = !audioState.fileLoop; el('localAudioPlayer').loop = audioState.fileLoop; playUiTick('tick'); renderAudioUI(); });
+      el('ejectAudioFileBtn').addEventListener('click', () => {
+        const a = el('localAudioPlayer'); a.pause(); a.src = '';
+        if (audioState.fileUrl) URL.revokeObjectURL(audioState.fileUrl);
+        audioState.fileUrl = null; audioState.fileName = null; audioState.filePlaying = false;
+        playUiTick('page'); toast('Cartucho de áudio ejetado'); renderAudioUI();
+      });
+      el('audioVolRange').addEventListener('input', (e) => {
+        audioState.volume = Number(e.target.value) / 100;
+        writeStr('amberdeck_audio_volume_v1', audioState.volume);
+        el('localAudioPlayer').volume = audioState.volume;
+        el('radioAudioPlayer').volume = audioState.volume;
+        if (audioState.ctx && audioState.master && audioState.ambientPlaying) audioState.master.gain.setTargetAtTime(Math.max(0.0001, audioState.volume), audioState.ctx.currentTime, 0.08);
+        renderAudioUI();
+      });
+      function connectRadioUrl(url) {
+        if (!url) return;
+        if (audioState.ambientPlaying) stopAmbient();
+        const a = el('localAudioPlayer'); if (!a.paused) { a.pause(); audioState.filePlaying = false; }
+        audioState.radioUrl = url; writeStr('amberdeck_radio_url_v1', url);
+        audioState.radioStatus = 'loading';
+        rEl.src = url; rEl.volume = audioState.volume;
+        rEl.play().then(() => { audioState.radioStatus = 'playing'; renderAudioUI(); toast('Webradio conectada'); }).catch(() => { audioState.radioStatus = 'error'; renderAudioUI(); toast('Erro ao conectar na webradio'); });
+        playUiTick('confirm'); renderAudioUI();
+      }
+      el('radioForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        connectRadioUrl(el('radioUrlInput').value.trim());
+      });
+      el('loadM3uBtn').addEventListener('click', () => el('m3uFileInput').click());
+      el('m3uFileInput').addEventListener('change', (e) => {
+        const f = e.target.files?.[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          const parsed = parseM3u(String(r.result || ''));
+          if (!parsed.length) { toast('Nenhuma URL http/https válida no .M3U'); return; }
+          audioState.radioStations = parsed;
+          writeJSON('amberdeck_radio_stations_v1', parsed);
+          connectRadioUrl(parsed[0].url);
+          toast(`${parsed.length} estações carregadas de ${f.name}`);
+        };
+        r.readAsText(f);
+        e.target.value = '';
+      });
+      el('clearM3uBtn').addEventListener('click', () => {
+        audioState.radioStations = [];
+        writeJSON('amberdeck_radio_stations_v1', []);
+        playUiTick('page'); renderAudioUI(); toast('Lista M3U limpa');
+      });
+      el('radioStationList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-station-url]'); if (!btn) return;
+        connectRadioUrl(btn.dataset.stationUrl);
+      });
+      el('toggleRadioBtn').addEventListener('click', () => {
+        if (!audioState.radioUrl) return;
+        if (rEl.paused) {
+          if (audioState.ambientPlaying) stopAmbient();
+          const a = el('localAudioPlayer'); if (!a.paused) { a.pause(); audioState.filePlaying = false; }
+          audioState.radioStatus = 'loading';
+          if (!rEl.src) rEl.src = audioState.radioUrl;
+          rEl.volume = audioState.volume;
+          rEl.play().then(() => { audioState.radioStatus = 'playing'; renderAudioUI(); }).catch(() => { audioState.radioStatus = 'error'; renderAudioUI(); });
+        } else { rEl.pause(); audioState.radioStatus = 'paused'; renderAudioUI(); }
+        playUiTick('tick');
+      });
+      el('radioClearBtn').addEventListener('click', () => {
+        rEl.pause(); rEl.removeAttribute('src'); rEl.load();
+        audioState.radioUrl = ''; audioState.radioStatus = 'idle'; writeStr('amberdeck_radio_url_v1', '');
+        playUiTick('page'); renderAudioUI(); toast('Webradio removida');
+      });
+
+      window.addEventListener('keydown', (e) => {
+        const tag = e.target?.tagName;
+        const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+        if (e.key === 'Escape') {
+          if (!el('ringModal').classList.contains('hidden')) return;
+          for (const id of ['linkModal', 'notesModal', 'alarmsModal', 'audioModal', 'helpModal']) { if (!el(id).classList.contains('hidden')) { closeModal(id); return; } }
+          if (state.viewMode !== 'dashboard') { setViewMode('dashboard'); return; }
+          if (document.activeElement === el('filterInput')) { state.query = ''; el('filterInput').value = ''; el('filterInput').blur(); renderAll(); }
+          return;
+        }
+        if (e.key === 'F2') { e.preventDefault(); el('fkNotes').click(); return; }
+        if (e.key === 'F3') { e.preventDefault(); el('fkAlarms').click(); return; }
+        if (e.key === 'F4') { e.preventDefault(); setViewMode(state.viewMode === 'standby' ? 'dashboard' : 'standby'); return; }
+        if (e.key === 'F5') { e.preventDefault(); el('fkExport').click(); return; }
+        if (e.key === 'F6') { e.preventDefault(); setViewMode(state.viewMode === 'themes' ? 'dashboard' : 'themes'); return; }
+        if (e.key === 'F7') { e.preventDefault(); el('fkSound').click(); return; }
+        if (e.key === 'F8') { e.preventDefault(); el('fkAudio').click(); return; }
+        if ((e.key === 'v' || e.key === 'V') && !isTyping && !isAnyModalOpen() && state.viewMode === 'standby') { e.preventDefault(); cycleViz(); return; }
+        if (isTyping || isAnyModalOpen() || state.viewMode !== 'dashboard') return;
+
+        const filtered = getFilteredLinks();
+        const curIdx = filtered.findIndex((l) => l.id === state.selectedId);
+        if (e.key === 'ArrowDown' && filtered.length) { e.preventDefault(); const n = filtered[Math.min(curIdx + 1, filtered.length - 1)]; if (n.id !== state.selectedId) playUiTick('tick'); state.selectedId = n.id; renderAll(); el('directoryList').querySelector('.dir-row.selected')?.scrollIntoView({ block: 'nearest' }); }
+        else if (e.key === 'ArrowUp' && filtered.length) { e.preventDefault(); const p = filtered[Math.max(curIdx - 1, 0)]; if (p.id !== state.selectedId) playUiTick('tick'); state.selectedId = p.id; renderAll(); el('directoryList').querySelector('.dir-row.selected')?.scrollIntoView({ block: 'nearest' }); }
+        else if (e.key === 'Home' && filtered.length) { e.preventDefault(); if (filtered[0].id !== state.selectedId) playUiTick('tick'); state.selectedId = filtered[0].id; renderAll(); }
+        else if (e.key === 'End' && filtered.length) { e.preventDefault(); const last = filtered[filtered.length - 1]; if (last.id !== state.selectedId) playUiTick('tick'); state.selectedId = last.id; renderAll(); }
+        else if (e.key === 'Enter' && tag !== 'BUTTON') { e.preventDefault(); el('btnOpen').click(); }
+        else if (e.key === '/') { e.preventDefault(); el('filterInput').focus(); }
+        else if (e.key === '?') { e.preventDefault(); openModal('helpModal'); }
+        else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); el('inspFavToggle').click(); }
+        else if (e.key === 'n' || e.key === 'N') { e.preventDefault(); openLinkModal(); }
+        else if (e.key === 'e' || e.key === 'E') { e.preventDefault(); el('btnEdit').click(); }
+        else if (e.key === 'c' || e.key === 'C') { e.preventDefault(); el('btnCopy').click(); }
+        else if (e.key === 'Delete') { e.preventDefault(); el('btnDelete').click(); }
+      });
+
+      syncThemeChrome();
+      applySoundMode();
+      renderClock();
+      renderAll();
+      setInterval(renderClock, 1000);
+    })();
+  </script>
+</body>
+</html>

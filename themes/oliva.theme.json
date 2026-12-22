@@ -1,0 +1,23 @@
+{
+  "id": "oliva",
+  "name": "OLIVA",
+  "version": 1,
+  "author": "AmberDeck",
+  "colors": {
+    "bg": "#9bb75c",
+    "fg": "#11150a",
+    "accent": "#11150a",
+    "outerBg": "#829d47",
+    "panelBg": "#90ab52",
+    "fgBright": "#000000",
+    "fgMuted": "#2c361a",
+    "fgDim": "#516030",
+    "invFg": "#a7c368"
+  },
+  "effects": {
+    "scanlines": true,
+    "paperGrain": true,
+    "glow": true,
+    "lcdMatrix": true
+  }
+}

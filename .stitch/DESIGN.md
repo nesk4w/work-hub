@@ -1,149 +1,44 @@
----
-name: WorkHub Arosh Monochrome Wireframe
-colors:
-  background: '#eef0e8'
-  on-background: '#1c1f1a'
-  surface: '#eef0e8'
-  surface-container-low: '#e5e8de'
-  surface-container: '#e5e8de'
-  on-surface: '#1c1f1a'
-  on-surface-variant: '#595f55'
-  outline: '#2d312a'
-  outline-variant: '#b8bdb1'
-  primary: '#1c1f1a'
-  on-primary: '#eef0e8'
-  secondary: '#595f55'
-  on-secondary: '#eef0e8'
-  dark-background: '#141612'
-  dark-surface: '#141612'
-  dark-surface-container: '#1c1f1a'
-  dark-on-surface: '#ecefe7'
-  dark-on-surface-variant: '#9aa093'
-  dark-outline: '#d4d8cc'
-  dark-outline-variant: '#3a3f36'
-typography:
-  brand-title:
-    fontFamily: Space Grotesk
-    fontSize: 32px
-    fontWeight: '500'
-    lineHeight: 32px
-    letterSpacing: -0.025em
-  capsule-clock:
-    fontFamily: Space Mono
-    fontSize: 34px
-    fontWeight: '400'
-    lineHeight: 34px
-    letterSpacing: -0.04em
-  metric-value:
-    fontFamily: Space Mono
-    fontSize: 22px
-    fontWeight: '400'
-    lineHeight: 25px
-    letterSpacing: -0.02em
-  ledger-row:
-    fontFamily: Space Mono
-    fontSize: 13.5px
-    fontWeight: '400'
-    lineHeight: 19px
-    letterSpacing: 0.01em
-  module-label:
-    fontFamily: Space Mono
-    fontSize: 11px
-    fontWeight: '600'
-    lineHeight: 15px
-    letterSpacing: 0.06em
-  micro-label:
-    fontFamily: Space Mono
-    fontSize: 10px
-    fontWeight: '500'
-    lineHeight: 14px
-    letterSpacing: 0.07em
-rounded:
-  sm: 4px
-  DEFAULT: 6px
-  md: 10px
-  lg: 18px
-  full: 9999px
-spacing:
-  unit: 4px
-  xs: 4px
-  sm: 8px
-  md: 12px
-  lg: 16px
-  xl: 20px
-  margin-desktop: 28px
----
+# AmberDeck — Design System
 
-# Design System: WorkHub Monochrome Wireframe
+Painel de ferramentas e cyberdeck portátil inspirado no display eletroluminescente **GRiD Compass (1987)** combinado com a filosofia monocromática tátil de [`arosh_papercraft`](../README.md).
 
-## 1. Visual Theme & Atmosphere
+## Princípios
 
-WorkHub adopts a strict **industrial-minimalist wireframe** aesthetic inspired by technical instrumentation and Swiss monospace interfaces (Aeonik Fono reference). Instead of generic SaaS cards, shadows, or colorful badges, every element rests flat on a single continuous sheet separated solely by crisp **1px structural hairlines**.
+- **Terminal CRT tátil:** todos os elementos vivem dentro de uma moldura contínua de `2px` com *scanlines* horizontais, grade vertical RGB sutil (*aperture grille*), vinheta de vidro curvo e *glow/blur* em dupla camada calibrado para temas escuros e claros.
+- **Zero sombras decorativas / zero cards dentro de cards:** separação apenas por bordas sólidas (`1px`–`2px`) e blocos invertidos de alto contraste (`--inv-bg` / `--inv-fg`).
+- **Tipografia técnica:** `Space Grotesk` (display/datas extensas) + `Space Mono` (todo o restante, com `tabular-nums`).
+- **Cartuchos externos de tema (`themes/*.theme.json`):** cada tema é um arquivo JSON independente que pode ser ativado, customizado (3 cores + efeitos), exportado, ejetado (`EJETAR TEMA`) ou recarregado (`CARREGAR TEMA`).
 
-In light mode, the canvas uses warm **Technical Paper** (`#eef0e8`) inked in deep **Carbon Olive** (`#1c1f1a`) overlaid with a subtle tactile **SVG `feTurbulence` paper grain** (`multiply`) and faint vignette. In dark mode, it inverts cleanly to matte **Carbon Black** (`#141612`) inked in crisp **Warm Chalk** (`#ecefe7`) with a delicate matte grain (`screen`). Zero drop shadows, zero gradients on components, and zero decorative color accents keep attention locked on scan speed, typographic hierarchy, and tactile controls.
+## Tipografia
 
-## 2. Color Palette & Roles
+- `--font-display`: `'Space Grotesk', 'Space Mono', -apple-system, sans-serif`
+- `--font-mono`: `'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace`
+- Pesos: `400` para listas/textos de apoio; `700` para cabeçalho, item selecionado, chaves `ON/OFF`, rótulos de comando e barra de status.
 
-### Primary Foundation
-- **Technical Paper** (`#eef0e8`) — Light-mode canvas and surface ground.
-- **Paper Elevated** (`#e5e8de`) — Subtle row hover tint in light mode.
-- **Carbon Black** (`#141612`) — Dark-mode canvas and surface ground.
-- **Carbon Elevated** (`#1c1f1a`) — Subtle row hover tint in dark mode.
+## Cartuchos de Tema Pré-Carregados
 
-### Wireframe Lines & Borders
-- **Primary Hairline** (`#2d312a` light / `#d4d8cc` dark) — 1px outer borders for the capsule bar, rounded modules, modal, toggles, and horizontal ledger dividers.
-- **Soft Hairline** (`#b8bdb1` light / `#3a3f36` dark) — Secondary internal dividers, empty schematic cells, and progress ring track.
+| Cartucho | Arquivo | Fundo (`bg`) | Texto/Linha (`fg`) | Destaque (`accent`) | Efeitos |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **AMBAR** | `themes/ambar.theme.json` | `#090703` | `#f6b93b` | `#f6b93b` | `scanlines`, `glow` |
+| **PAPEL** | `themes/papel.theme.json` | `#eef0e8` | `#1c1f1a` | `#1c1f1a` | `scanlines`, `paperGrain`, `glow` |
+| **CRYO** | `themes/cryo.theme.json` | `#deeff4` | `#0b0c0e` | `#0b0c0e` | `scanlines`, `glow` |
+| **OLIVA** | `themes/oliva.theme.json` | `#9bb75c` | `#11150a` | `#11150a` | `scanlines`, `paperGrain`, `glow`, `lcdMatrix` |
+| **SINAL** | `themes/sinal.theme.json` | `#050505` | `#efefef` | `#00e676` | `scanlines`, `glow` |
 
-### Typography & Ink Hierarchy
-- **Primary Ink** (`#1c1f1a` light / `#ecefe7` dark) — Headings, clock, active tabs, bold favorite rows, and active toggle switches.
-- **Muted Ink** (`#595f55` light / `#9aa093` dark) — Uppercase micro-labels, domains, indices, inactive filter tabs, and placeholders.
-- **Subtle Ink** (`#82887d` light / `#666c60` dark) — Inactive inline toggle option (`CLARO` / `ESCURO`).
+## Efeitos de Tela
 
-### Functional States
-- **Active Favorite (`ON`)** — Solid Primary Ink pill toggle with knob on the right; bold row title and category label.
-- **Inactive Favorite (`OFF`)** — Solid Primary Ink pill toggle with knob on the left; regular row weight.
+- **CRT Overlay (`body::after`):** `scanlines` (`repeating-linear-gradient` `0deg`), grade RGB (`90deg`) e vinheta radial (`--scan-opacity`: `0.34` escuro / `0.22` claro).
+- **Blur / Glow Dinâmico (`--glow`, `--glow-strong`):** dupla camada (`10px/22px` e `18px/38px` em temas escuros; `5px/12px` e `10px/22px` em temas claros).
+- **Textura Papel (`paperGrain`):** SVG `feTurbulence` com `mix-blend-mode: multiply`.
+- **Matriz LCD de celular antigo (`lcdMatrix`):** grade *dot-matrix* `4px × 4px` + vinheta de retroiluminação interna (padrão no tema **`OLIVA`**).
 
-## 3. Typography Rules
+## Arquitetura de Telas & Atalhos
 
-### Hierarchy & Weights
-- **Geometric Display (`Space Grotesk`, `500`)** — Used exclusively for the `WorkHub` brand title (`32px`, `-0.025em` tracking).
-- **Technical Monospace (`Space Mono`, `400/500/600`)** — Used across the entire interface with `font-variant-numeric: tabular-nums` so clocks, counts, indices, and ledger columns lock into clean vertical axes.
-
-### Spacing Principles
-- High contrast between delicate `400` weights for large numerals (`34px` clock, `22px` metrics) and crisp `600` uppercase micro-labels (`10px–11px`, `0.06em–0.07em` tracking).
-- Favorite rows jump from `400` to `600` weight for instant visual scanning without introducing color.
-
-## 4. Component Stylings
-
-### Capsule Hero Bar
-- Full-width stadium capsule (`border-radius: 9999px`, `1px solid` primary hairline, `10px 14px 10px 18px` padding).
-- Left cluster: circular `28px` `(-)` theme toggle button, `34px` tabular monospace live clock, and circular `(+)` quick-add button.
-- Center: inline borderless search input separated by a vertical soft hairline with `/` keyboard shortcut badge.
-- Right: `60x60px` circular SVG progress ring displaying the percentage of favorited links (`ON`).
-
-### Rounded Wireframe Modules
-- Side-by-side 2-column grid of flat containers (`border-radius: 18px`, `1px solid` primary hairline, `16px 20px` padding).
-- **Módulos**: Features a 6-column vertical schematic bar matrix (`SU`, `EM`, `PR`, `DE`, `ES`, `IA`) where each filled cell represents tool volume — clicking any column filters the ledger. Right side houses stacked tabular KPIs (`Total de Links`, `Favoritos`, and inline `CLARO / ESCURO` text switch).
-- **Notas Rápidas**: Matching wireframe shell holding a monospace scratchpad textarea with `Copiar` / `Limpar` text actions and live `L / C` buffer counter.
-
-### Hairline Ledger & Pill Toggles
-- Preceded by `+ADD` action on the left and uppercase underline-active category tabs on the right.
-- Horizontal rows separated solely by `1px solid` primary hairlines (`10px 4px` padding): index (`01`..`18`), title link, uppercase category, domain, bracketed `[tag]`, hover-revealed `EDIT / DEL` text actions, and the signature `62x26px` `ON`/`OFF` oval pill toggle.
-
-## 5. Layout Principles
-
-- Single centered sheet (`max-width: 1220px`, `20px 28px 36px` padding, `18px` vertical section rhythm).
-- Flat surface hierarchy: no cards inside cards, no shadows, no colored pills.
-- Responsive collapse: modules stack to 1 column under `980px`; secondary ledger columns (`domain`, `tag`) hide progressively below `980px` and `700px` while keeping title and `ON/OFF` toggle immediately accessible.
-
-## 6. Design System Notes for Stitch Generation
-
-### Language to Use
-- "Industrial-minimalist monochrome wireframe dashboard inspired by Aeonik Fono"
-- "Warm technical paper canvas (`#eef0e8`) with 1px carbon-olive hairlines (`#2d312a`), zero shadows"
-- "Full-width capsule hero bar with monospace clock, circular +/- buttons, inline search, and circular progress ring"
-- "Hairline-ruled horizontal ledger rows with bold favorite emphasis and oval ON/OFF pill switches"
-
-### Color References
-- Light: Technical Paper (`#eef0e8`), Carbon Ink (`#1c1f1a`), Muted Ink (`#595f55`), Hairline (`#2d312a`).
-- Dark: Carbon Black (`#141612`), Warm Chalk (`#ecefe7`), Muted Chalk (`#9aa093`), Hairline (`#d4d8cc`).
+- **Diretório Principal (`dashboard`):** cabeçalho `data | AMBERDECK | relógio`, abas de categoria + prompt `FILTER>`, lista pautada com linha selecionada invertida, inspetor `Device / Subject / Title / Kind / Action`, resumo com barra ASCII de favoritos e rodapé invertido de 2 linhas.
+- **`[F2]` Buffer de Notas:** modal monospace local.
+- **`[F3]` Despertador:** múltiplos alarmes com soneca `+5m` e chime Web Audio API.
+- **`[F4]` Tela de Descanso (`standby`):** relógio digital grande, clima Open-Meteo (Fortaleza, CE) e **4 visualizações reativas da soundtrack** (`WAVE`, `BARS`, `ASCII`, `RADAR` — tecla `V`).
+- **`[F5]` Backup JSON:** exportação e importação compatível com `localStorage`.
+- **`[F6]` Gerenciador de Temas (`themes`):** slots de cartuchos (`ATIVAR` / `EJETAR TEMA` / `RESTAURAR`), `CARREGAR TEMA` (`.theme.json`), editor ao vivo de 3 cores + 4 efeitos (`SCANLINES`, `PAPEL`, `GLOW`, `LCD`), preview em tempo real e `EXPORTAR .THEME.JSON`.
+- **`[F7]` SFX Eletrônico:** toques sutis Web Audio API (`tick` / `page` / `confirm`).
+- **`[F8]` Soundtrack Deck:** `01 · AMBIENTE` (synth generativo por tema), `02 · ARQUIVO` (`.mp3`/`.wav`/`.ogg`/`.m4a`/`.flac` com loop) e `03 · WEBRADIO` (URL direta + upload de playlists `.M3U`/`.M3U8`).

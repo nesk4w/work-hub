@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from 'react';
-import { X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
 import type { WorkLink } from '../types';
 
 interface LinkModalProps {
@@ -22,7 +21,6 @@ export const LinkModal: React.FC<LinkModalProps> = ({
   const [title, setTitle] = useState('');
   const [url, setUrl] = useState('');
   const [category, setCategory] = useState(categories[0] || 'Suporte/TRE-CE');
-  const [customCategory, setCustomCategory] = useState('');
   const [tag, setTag] = useState('');
   const [favorite, setFavorite] = useState(false);
 
@@ -32,14 +30,12 @@ export const LinkModal: React.FC<LinkModalProps> = ({
       setTitle(editingLink.title);
       setUrl(editingLink.url);
       setCategory(editingLink.category);
-      setCustomCategory('');
       setTag(editingLink.tag ?? '');
       setFavorite(editingLink.favorite);
     } else {
       setTitle('');
-      setUrl('');
-      setCategory(defaultCategory || categories[0] || '__new__');
-      setCustomCategory('');
+      setUrl('https://');
+      setCategory(defaultCategory || categories[0] || 'Projetos');
       setTag('');
       setFavorite(false);
     }
@@ -55,10 +51,7 @@ export const LinkModal: React.FC<LinkModalProps> = ({
     if (!/^https?:\/\//i.test(trimmedUrl)) {
       trimmedUrl = `https://${trimmedUrl}`;
     }
-    const finalCategory =
-      category === '__new__'
-        ? customCategory.trim() || 'Outros'
-        : category;
+    const finalCategory = category.trim() || 'Outros';
 
     onSave(
       {
@@ -75,107 +68,96 @@ export const LinkModal: React.FC<LinkModalProps> = ({
 
   return (
     <div className="modal-backdrop" onClick={onClose} role="dialog" aria-modal="true">
-      <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-header">
-          <h2 className="modal-title">
-            {editingLink ? 'Editar ferramenta' : 'Nova ferramenta'}
-          </h2>
-          <button
-            type="button"
-            className="circle-btn"
-            onClick={onClose}
-            aria-label="Fechar"
-            style={{ width: 24, height: 24 }}
-          >
-            <X size={13} />
+      <div className="modal-box" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-head">
+          <span>{editingLink ? 'EDITAR REGISTRO' : 'NOVO REGISTRO'}</span>
+          <button type="button" className="modal-close" onClick={onClose} aria-label="Fechar">
+            X
           </button>
         </div>
 
         <form onSubmit={handleSubmit}>
           <div className="modal-body">
-            <div className="field">
-              <label htmlFor="link-title">Nome</label>
+            <div className="field-row">
+              <label htmlFor="link-title">Title</label>
               <input
                 id="link-title"
                 type="text"
-                placeholder="Ex: GitHub, ServiceNow, Notion..."
+                className="field-input"
                 value={title}
+                maxLength={60}
+                placeholder="Ex: ServiceNow"
                 onChange={(e) => setTitle(e.target.value)}
                 required
                 autoFocus
               />
             </div>
 
-            <div className="field">
+            <div className="field-row">
               <label htmlFor="link-url">URL</label>
               <input
                 id="link-url"
-                type="text"
-                placeholder="https://..."
+                type="url"
+                className="field-input"
                 value={url}
+                placeholder="https://..."
                 onChange={(e) => setUrl(e.target.value)}
                 required
               />
             </div>
 
-            <div className="field">
-              <label htmlFor="link-category">Categoria</label>
-              <select
-                id="link-category"
+            <div className="field-row">
+              <label htmlFor="link-cat">Subject</label>
+              <input
+                id="link-cat"
+                type="text"
+                className="field-input"
+                list="grid-category-datalist"
                 value={category}
+                maxLength={40}
+                placeholder="Ex: Projetos"
                 onChange={(e) => setCategory(e.target.value)}
-              >
+                required
+              />
+              <datalist id="grid-category-datalist">
                 {categories.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
+                  <option key={cat} value={cat} />
                 ))}
-                <option value="__new__">+ Nova categoria...</option>
-              </select>
+              </datalist>
             </div>
 
-            {category === '__new__' && (
-              <div className="field">
-                <label htmlFor="link-custom-cat">Nome da nova categoria</label>
-                <input
-                  id="link-custom-cat"
-                  type="text"
-                  placeholder="Ex: Financeiro, Dados, Suporte..."
-                  value={customCategory}
-                  onChange={(e) => setCustomCategory(e.target.value)}
-                  required
-                />
-              </div>
-            )}
-
-            <div className="field">
-              <label htmlFor="link-tag">Tag curta (opcional)</label>
+            <div className="field-row">
+              <label htmlFor="link-tag">Kind / Tag</label>
               <input
                 id="link-tag"
                 type="text"
-                placeholder="Ex: prod, tre-ce, ai"
-                maxLength={14}
+                className="field-input"
                 value={tag}
+                maxLength={24}
+                placeholder="Ex: git, deploy, chamados"
                 onChange={(e) => setTag(e.target.value)}
               />
             </div>
 
-            <label className="checkbox-row">
-              <input
-                type="checkbox"
-                checked={favorite}
-                onChange={(e) => setFavorite(e.target.checked)}
-              />
-              <span>Fixar nos favoritos (ON)</span>
-            </label>
+            <div className="field-row">
+              <span>Favorito</span>
+              <button
+                type="button"
+                className={`grid-toggle ${favorite ? 'on' : ''}`}
+                style={{ width: 'max-content' }}
+                onClick={() => setFavorite((f) => !f)}
+              >
+                {favorite ? 'ON' : 'OFF'}
+              </button>
+            </div>
           </div>
 
-          <div className="modal-footer">
-            <button type="button" className="btn-wire" onClick={onClose}>
-              Cancelar
+          <div className="modal-foot">
+            <button type="button" className="cmd-btn" onClick={onClose}>
+              CANCELAR
             </button>
-            <button type="submit" className="btn-wire solid">
-              {editingLink ? 'Salvar' : 'Adicionar'}
+            <button type="submit" className="cmd-btn primary">
+              SALVAR
             </button>
           </div>
         </form>

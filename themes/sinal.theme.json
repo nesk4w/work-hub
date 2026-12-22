@@ -1,0 +1,22 @@
+{
+  "id": "sinal",
+  "name": "SINAL",
+  "version": 1,
+  "author": "AmberDeck",
+  "colors": {
+    "bg": "#050505",
+    "fg": "#efefef",
+    "accent": "#00e676",
+    "outerBg": "#000000",
+    "panelBg": "#0c0d0c",
+    "fgBright": "#ffffff",
+    "fgMuted": "#9ea6a0",
+    "fgDim": "#59615c",
+    "invFg": "#050505"
+  },
+  "effects": {
+    "scanlines": true,
+    "paperGrain": false,
+    "glow": true
+  }
+}

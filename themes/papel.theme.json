@@ -1,0 +1,22 @@
+{
+  "id": "papel",
+  "name": "PAPEL",
+  "version": 1,
+  "author": "arosh_papercraft",
+  "colors": {
+    "bg": "#eef0e8",
+    "fg": "#1c1f1a",
+    "accent": "#1c1f1a",
+    "outerBg": "#e2e5da",
+    "panelBg": "#e5e8de",
+    "fgBright": "#111310",
+    "fgMuted": "#595f55",
+    "fgDim": "#82887d",
+    "invFg": "#eef0e8"
+  },
+  "effects": {
+    "scanlines": true,
+    "paperGrain": true,
+    "glow": true
+  }
+}

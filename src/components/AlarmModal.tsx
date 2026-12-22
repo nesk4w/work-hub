@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Bell, X } from 'lucide-react';
 import type { AlarmItem } from '../types';
 
 interface AlarmModalProps {
@@ -33,103 +32,77 @@ export const AlarmModal: React.FC<AlarmModalProps> = ({
     setLabel('');
   };
 
+  const sorted = [...alarms].sort((a, b) => a.time.localeCompare(b.time));
+
   return (
     <div className="modal-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label="Despertador">
-      <div className="modal-card alarm-modal-card" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-header">
-          <h2 className="modal-title" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-            <Bell size={14} />
-            Despertador
-          </h2>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <button type="button" className="text-action" onClick={onTestSound}>
-              Testar som
-            </button>
-            <button
-              type="button"
-              className="circle-btn"
-              onClick={onClose}
-              aria-label="Fechar"
-              style={{ width: 24, height: 24 }}
-            >
-              <X size={13} />
-            </button>
-          </div>
+      <div className="modal-box" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-head">
+          <span>DESPERTADOR / ALERTAS</span>
+          <button type="button" className="modal-close" onClick={onClose} aria-label="Fechar">
+            X
+          </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="alarm-form">
-          <div className="alarm-form-row">
-            <div className="field" style={{ width: 120, flexShrink: 0 }}>
-              <label htmlFor="alarm-time">Horário</label>
-              <input
-                id="alarm-time"
-                type="time"
-                value={time}
-                onChange={(e) => setTime(e.target.value)}
-                required
-              />
-            </div>
-            <div className="field" style={{ flex: 1, minWidth: 0 }}>
-              <label htmlFor="alarm-label">Descrição</label>
-              <input
-                id="alarm-label"
-                type="text"
-                placeholder="Ex: Daily, pausa, encerrar..."
-                maxLength={32}
-                value={label}
-                onChange={(e) => setLabel(e.target.value)}
-              />
-            </div>
-            <button type="submit" className="btn-wire solid alarm-submit-btn">
-              +Add
+        <div className="modal-body">
+          <form
+            onSubmit={handleSubmit}
+            style={{ display: 'grid', gridTemplateColumns: '105px minmax(0, 1fr) auto', gap: 8, alignItems: 'center' }}
+          >
+            <input
+              type="time"
+              className="field-input"
+              value={time}
+              onChange={(e) => setTime(e.target.value)}
+              required
+            />
+            <input
+              type="text"
+              className="field-input"
+              placeholder="Rótulo (ex: Daily)"
+              maxLength={40}
+              value={label}
+              onChange={(e) => setLabel(e.target.value)}
+            />
+            <button type="submit" className="cmd-btn primary">
+              ADD
             </button>
-          </div>
-        </form>
+          </form>
 
-        <div className="alarm-list">
-          {alarms.length === 0 ? (
-            <div className="alarm-empty">
-              Nenhum despertador configurado ainda.
-            </div>
-          ) : (
-            alarms
-              .slice()
-              .sort((a, b) => a.time.localeCompare(b.time))
-              .map((alarm) => (
-                <div
-                  key={alarm.id}
-                  className={`alarm-row ${alarm.enabled ? 'is-active' : ''}`}
-                >
-                  <span className="alarm-row-time">{alarm.time}</span>
-                  <span className="alarm-row-label">{alarm.label}</span>
+          <div style={{ borderTop: '1px solid var(--line-soft)', paddingTop: 8 }}>
+            {sorted.length === 0 ? (
+              <div style={{ color: 'var(--fg-muted)', fontSize: 12, padding: '10px 0', textAlign: 'center' }}>
+                Nenhum alarme configurado.
+              </div>
+            ) : (
+              sorted.map((alarm) => (
+                <div className="alarm-row" key={alarm.id}>
+                  <span className="alarm-time">{alarm.time}</span>
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {alarm.label || 'Alarme'}
+                  </span>
                   <button
                     type="button"
-                    className="row-text-btn"
-                    onClick={() => onDelete(alarm.id)}
-                  >
-                    Del
-                  </button>
-                  <button
-                    type="button"
-                    className={`pill-toggle ${alarm.enabled ? 'is-on' : 'is-off'}`}
+                    className={`grid-toggle ${alarm.enabled ? 'on' : ''}`}
                     onClick={() => onToggle(alarm.id)}
-                    aria-pressed={alarm.enabled}
-                    aria-label={alarm.enabled ? 'Desativar alarme' : 'Ativar alarme'}
                   >
-                    <span className="knob" aria-hidden="true" />
-                    <span className="toggle-text">{alarm.enabled ? 'ON' : 'OFF'}</span>
+                    {alarm.enabled ? 'ON' : 'OFF'}
+                  </button>
+                  <button type="button" className="cmd-btn" onClick={() => onDelete(alarm.id)}>
+                    DEL
                   </button>
                 </div>
               ))
-          )}
+            )}
+          </div>
         </div>
 
-        <div className="modal-footer">
-          <span className="metric-label" style={{ marginRight: 'auto' }}>
-            Salvo localmente · alerta sonoro offline
-          </span>
-          <button type="button" className="btn-wire" onClick={onClose}>
-            Fechar
+        <div className="modal-foot">
+          <button type="button" className="cmd-btn" onClick={onTestSound}>
+            TESTAR SOM
+          </button>
+          <button type="button" className="cmd-btn primary" onClick={onClose}>
+            FECHAR
           </button>
         </div>
       </div>

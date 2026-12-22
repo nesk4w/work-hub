@@ -1,0 +1,22 @@
+{
+  "id": "ambar",
+  "name": "AMBAR",
+  "version": 1,
+  "author": "AmberDeck",
+  "colors": {
+    "bg": "#090703",
+    "fg": "#f6b93b",
+    "accent": "#f6b93b",
+    "outerBg": "#050402",
+    "panelBg": "#0d0a04",
+    "fgBright": "#ffd166",
+    "fgMuted": "#c28e26",
+    "fgDim": "#7a5815",
+    "invFg": "#090703"
+  },
+  "effects": {
+    "scanlines": true,
+    "paperGrain": false,
+    "glow": true
+  }
+}
