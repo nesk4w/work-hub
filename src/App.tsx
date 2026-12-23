@@ -268,6 +268,10 @@ export const App: React.FC = () => {
     } else {
       root.classList.remove('dark');
     }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', theme === 'dark' ? '#151713' : '#eceee4');
+    }
     try {
       localStorage.setItem(STORAGE_KEYS.theme, theme);
     } catch {
@@ -755,7 +759,7 @@ export const App: React.FC = () => {
             ref={searchRef}
             type="text"
             className="capsule-search-input"
-            placeholder="Filtrar ferramentas, domínios ou tags..."
+            placeholder="Buscar ferramenta ou tag..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             aria-label="Filtrar ferramentas"
